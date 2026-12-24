@@ -7,7 +7,8 @@ const slugify = require('../utils/slugify');
 const { SHOP_SLUGS, ALL_TYPES, typeBelongsToShop } = require('../config/shops');
 const orderService = require('../services/order.service');
 const { round } = require('../utils/money');
-const { verifyImageFile, removeFile } = require('../middleware/upload');
+const { verifyImageBuffer, makeFilename } = require('../middleware/upload');
+const { saveImage } = require('../services/image.service');
 
 const listProducts = asyncHandler(async (req, res) => {
   const page = Math.min(1000, Math.max(1, Number(req.query.page) || 1));
@@ -114,19 +115,21 @@ const deleteProduct = asyncHandler(async (req, res) => {
 
 /**
  * Stores one product photo and returns the path to save on the product.
- * The bytes are checked, not just the browser's content type.
+ *
+ * The bytes are checked, not just the browser's content type, and only then stored: on
+ * disk locally, in the database where the host has no disk. Either way the answer is the
+ * same /uploads/<name> path, so the product form and the storefront do not care which.
  */
 const uploadImage = asyncHandler(async (req, res) => {
   if (!req.file) throw ApiError.badRequest('Choose an image to upload');
-  if (!verifyImageFile(req.file.path)) {
-    removeFile(req.file.path);
+  if (!verifyImageBuffer(req.file.buffer)) {
     throw ApiError.unprocessable('That file is not an image', [{ field: 'image', message: 'The file contents are not an image' }]);
   }
-  res.status(201).json({
-    image: `/uploads/${req.file.filename}`,
-    size: req.file.size,
-    mimeType: req.file.mimetype,
-  });
+
+  const filename = makeFilename(req.file.mimetype);
+  const image = await saveImage({ buffer: req.file.buffer, filename, contentType: req.file.mimetype });
+
+  res.status(201).json({ image, size: req.file.size, mimeType: req.file.mimetype });
 });
 
 const listOrders = asyncHandler(async (req, res) => {

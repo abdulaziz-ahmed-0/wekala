@@ -302,7 +302,7 @@
     "moveRight": "حرّك لليمين",
     "removePhoto": "شيل الصورة",
     "addPhotos": "ضيف صور",
-    "photosHint": "JPG أو PNG أو WebP أو AVIF، لحد ٥ ميجا للصورة. اختار كذا صورة مرة واحدة؛ أول صورة هي الغلاف.",
+    "photosHint": "JPG أو PNG أو WebP أو AVIF، لحد {max} ميجا للصورة. اختار كذا صورة مرة واحدة؛ أول صورة هي الغلاف.",
     "photos": "الصور",
     "cover": "الغلاف",
     "uploadingPhotos": "بيترفع"
@@ -324,7 +324,7 @@
     "backHome": "ارجع للمحل",
     "network": "مش قادر أوصل للمحل. الـ API شغال؟",
     "imageType": "اختار صورة JPG أو PNG أو WebP أو AVIF",
-    "imageSize": "الصورة أكبر من ٥ ميجا"
+    "imageSize": "الصورة أكبر من {max} ميجا"
   },
   "footer": {
     "about": "عن وكالة",

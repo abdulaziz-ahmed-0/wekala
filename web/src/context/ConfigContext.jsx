@@ -4,11 +4,16 @@ import { api } from '../api/client';
 /**
  * What the API says it will accept, read once when the app starts.
  *
- * The storefront must not guess: whether card payment exists is the server's answer,
- * not a value baked into the bundle. The fallback is cash only, so a visitor never
- * sees a card option the API would reject, not even on the first paint.
+ * The storefront must not guess: whether card payment exists is the server's answer, not a
+ * value baked into the bundle, and the same goes for the size limit on a product photo,
+ * which is lower on a host that caps the request body. The fallbacks are the strictest
+ * answers, so a visitor never sees an option the API would reject, not even on the first
+ * paint.
  */
-const FALLBACK = { payments: { cod: true, card: false } };
+const FALLBACK = {
+  payments: { cod: true, card: false },
+  uploads: { maxBytes: 4 * 1024 * 1024, formats: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'] },
+};
 
 const ConfigContext = createContext(null);
 
@@ -26,6 +31,10 @@ export function ConfigProvider({ children }) {
           payments: {
             cod: data.payments.cod !== false,
             card: data.payments.card === true,
+          },
+          uploads: {
+            maxBytes: Number(data.uploads && data.uploads.maxBytes) > 0 ? Number(data.uploads.maxBytes) : FALLBACK.uploads.maxBytes,
+            formats: Array.isArray(data.uploads && data.uploads.formats) && data.uploads.formats.length ? data.uploads.formats : FALLBACK.uploads.formats,
           },
         });
       } catch {

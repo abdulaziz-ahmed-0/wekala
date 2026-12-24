@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .env
+.env.local
 .DS_Store
 *.log
 # Photos uploaded from the admin panel live on the server, not in git

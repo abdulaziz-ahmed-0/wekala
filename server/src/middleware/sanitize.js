@@ -39,7 +39,9 @@ function cleanQuery(query) {
 }
 
 module.exports = function sanitize(req, res, next) {
-  if (req.body && typeof req.body === 'object') req.body = clean(req.body);
+  // A multipart body that the host already read arrives as a Buffer, not an object:
+  // cleaning it would turn the photo into a map of byte numbers.
+  if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) req.body = clean(req.body);
   if (req.query && typeof req.query === 'object') req.query = cleanQuery(req.query);
   next();
 };

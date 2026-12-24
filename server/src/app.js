@@ -7,6 +7,7 @@ const rateLimit = require('express-rate-limit');
 
 const env = require('./config/env');
 const routes = require('./routes');
+const uploadsRoutes = require('./routes/uploads.routes');
 const sanitize = require('./middleware/sanitize');
 const { notFound, errorHandler } = require('./middleware/error');
 
@@ -45,10 +46,24 @@ function createApp() {
   });
   app.use(compression());
   app.use(cors({ origin: env.clientOrigin, credentials: false }));
+
+  // On a serverless host the request body may already have been read and parsed before the
+  // app runs. body-parser would then read an empty stream and replace the parsed body with
+  // {}, so it is told to stand down. A multipart body arrives as raw bytes and is left
+  // alone: multer (or the fallback in middleware/upload.js) still needs it.
+  app.use((req, res, next) => {
+    if (!req._body && req.body && !Buffer.isBuffer(req.body)) {
+      const type = req.headers['content-type'] || '';
+      if (/^application\/json\b|^application\/x-www-form-urlencoded\b/i.test(type)) req._body = true;
+    }
+    next();
+  });
   app.use(express.json({ limit: '200kb' }));
   if (env.nodeEnv !== 'test') app.use(morgan('dev'));
 
   // Product photos uploaded from the admin panel. Names are random, so they can be cached hard.
+  // Where the host has a writable disk the files are served from it here; on Vercel nothing
+  // is on disk and the same paths are answered from the database by the route below.
   app.use(
     env.uploadsPath,
     express.static(env.uploadsDir, {
@@ -63,6 +78,7 @@ function createApp() {
       },
     })
   );
+  app.use(env.uploadsPath, uploadsRoutes);
 
   // A blanket limit on the API, then tighter ones on the endpoints that cost the
   // most (a bcrypt check, a stock update, a file write).

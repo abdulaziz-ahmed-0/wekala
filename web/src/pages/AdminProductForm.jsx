@@ -2,11 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api, apiUpload, imageUrl } from '../api/client';
 import { useLang } from '../i18n';
+import { useConfig } from '../context/ConfigContext';
 import AdminNav from '../components/AdminNav';
 import { SHOPS, typesForShop } from '../data/shops';
-
-const MAX_BYTES = 5 * 1024 * 1024;
-const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'];
 
 const EMPTY = {
   name: { en: '', ar: '' },
@@ -24,9 +22,16 @@ const EMPTY = {
 export default function AdminProductForm() {
   const { id } = useParams();
   const { t } = useLang();
+  const config = useConfig();
   const navigate = useNavigate();
   const editing = Boolean(id);
   const fileInput = useRef(null);
+
+  // The API decides what it will take: a host that caps the request body caps the photo
+  // too, so the form reads the limit from /config instead of assuming 5 MB.
+  const accepted = config.uploads.formats;
+  const maxBytes = config.uploads.maxBytes;
+  const maxMb = Math.max(1, Math.round(maxBytes / (1024 * 1024)));
 
   const [form, setForm] = useState(EMPTY);
   const [images, setImages] = useState([]);
@@ -77,13 +82,13 @@ export default function AdminProductForm() {
     if (!picked.length) return;
 
     for (const file of picked) {
-      if (!ACCEPTED.includes(file.type)) {
+      if (!accepted.includes(file.type)) {
         setError(t('error.imageType'));
         if (fileInput.current) fileInput.current.value = '';
         return;
       }
-      if (file.size > MAX_BYTES) {
-        setError(t('error.imageSize'));
+      if (file.size > maxBytes) {
+        setError(t('error.imageSize', { max: maxMb }));
         if (fileInput.current) fileInput.current.value = '';
         return;
       }
@@ -277,12 +282,12 @@ export default function AdminProductForm() {
                 id="photos"
                 className="sr-only"
                 type="file"
-                accept={ACCEPTED.join(',')}
+                accept={accepted.join(',')}
                 multiple
                 onChange={addPhotos}
                 disabled={uploading}
               />
-              <p className="form-note">{t('admin.photosHint')}</p>
+              <p className="form-note">{t('admin.photosHint', { max: maxMb })}</p>
             </div>
 
             <div className="field">

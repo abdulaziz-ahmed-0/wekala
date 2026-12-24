@@ -70,7 +70,8 @@ describe('GET /api/config', () => {
     const anonymous = await api().get('/api/config');
     const signedIn = await api().get('/api/config').set('Authorization', `Bearer ${token}`);
     expect(signedIn.body).toEqual(anonymous.body);
-    expect(Object.keys(signedIn.body)).toEqual(['payments']);
+    // The whole body is these two public blocks and nothing else.
+    expect(Object.keys(signedIn.body)).toEqual(['payments', 'uploads']);
   });
 });
 

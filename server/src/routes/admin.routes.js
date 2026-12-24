@@ -2,7 +2,7 @@ const express = require('express');
 const controller = require('../controllers/admin.controller');
 const validate = require('../middleware/validate');
 const { requireAuth, requireRole } = require('../middleware/auth');
-const { upload } = require('../middleware/upload');
+const { uploadSingleImage } = require('../middleware/upload');
 const { productPayloadRules, productUpdateRules } = require('../validators/product.validators');
 const { statusRules } = require('../validators/order.validators');
 
@@ -12,7 +12,7 @@ router.use(requireAuth, requireRole('admin'));
 
 router.get('/stats', controller.stats);
 
-router.post('/uploads', upload.single('image'), controller.uploadImage);
+router.post('/uploads', uploadSingleImage, controller.uploadImage);
 
 router.get('/products', controller.listProducts);
 router.post('/products', productPayloadRules, validate, controller.createProduct);

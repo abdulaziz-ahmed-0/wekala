@@ -1,4 +1,21 @@
-const BASE = import.meta.env.VITE_API_URL || '/api';
+/**
+ * The API's base URL.
+ *
+ * `VITE_API_URL` is baked in when the bundle is built, which is how a deployed storefront
+ * knows which API it belongs to: set it to the deployed API, and every request and every
+ * uploaded photo goes there. Left empty, requests go to `/api` on the storefront's own
+ * address, which the Vite dev server proxies to the API on :4000.
+ *
+ * The trailing `/api` is optional, so `https://wekala-api.vercel.app` and
+ * `https://wekala-api.vercel.app/api` both work.
+ */
+function resolveBase() {
+  const configured = String(import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+  if (!configured) return '/api';
+  return /\/api$/.test(configured) ? configured : `${configured}/api`;
+}
+
+const BASE = resolveBase();
 const TOKEN_KEY = 'wekala.token';
 
 let token = typeof localStorage !== 'undefined' ? localStorage.getItem(TOKEN_KEY) || '' : '';
@@ -79,14 +96,31 @@ export async function apiUpload(path, file, { field = 'image', signal } = {}) {
 }
 
 /**
- * Product photos can be bundled with the storefront (/img/...) or uploaded to the
- * API (/uploads/...). When the API lives on another origin, uploaded paths need it.
+ * Where the API lives, without the `/api` path: '' when it is the storefront's own address
+ * (the dev server proxies it), otherwise its origin, for example
+ * `https://wekala-api.vercel.app`.
+ */
+export const API_ORIGIN = (() => {
+  if (!/^https?:\/\//i.test(BASE)) return '';
+  try {
+    return new URL(BASE).origin;
+  } catch {
+    return '';
+  }
+})();
+
+/**
+ * Product photos come from two places: the storefront's own bundle (/img/...), and the API
+ * for anything uploaded from the admin panel (/uploads/...). When the two are deployed
+ * apart, an uploaded photo needs the API's address in front of it.
  */
 export function imageUrl(path) {
   if (!path) return '';
-  if (!path.startsWith('/uploads/')) return path;
-  if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '') + path;
-  return path;
+  const value = String(path);
+  // Already absolute, or a data/blob URL: leave it alone.
+  if (/^(https?:)?\/\//i.test(value) || /^(data|blob):/i.test(value)) return value;
+  if (value.startsWith('/uploads/')) return `${API_ORIGIN}${value}`;
+  return value;
 }
 
 export function queryString(params = {}) {

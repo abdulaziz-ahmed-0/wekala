@@ -302,7 +302,7 @@
     "moveRight": "Move right",
     "removePhoto": "Remove photo",
     "addPhotos": "Add photos",
-    "photosHint": "JPG, PNG, WebP or AVIF, up to 5 MB each. Pick several at once; the first photo is the cover.",
+    "photosHint": "JPG, PNG, WebP or AVIF, up to {max} MB each. Pick several at once; the first photo is the cover.",
     "photos": "Photos",
     "cover": "Cover",
     "uploadingPhotos": "Uploading photos"
@@ -324,7 +324,7 @@
     "backHome": "Back to the shop",
     "network": "Could not reach the shop. Is the API running?",
     "imageType": "Choose a JPG, PNG, WebP or AVIF image",
-    "imageSize": "That image is larger than 5 MB"
+    "imageSize": "That image is larger than {max} MB"
   },
   "footer": {
     "about": "About",
