@@ -1,0 +1,89 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { api, setToken, getToken } from '../api/client';
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function restore() {
+      if (!getToken()) {
+        setReady(true);
+        return;
+      }
+      try {
+        const data = await api('/auth/me');
+        if (!cancelled) setUser(data.user);
+      } catch (err) {
+        if (err.status === 401) setToken('');
+      } finally {
+        if (!cancelled) setReady(true);
+      }
+    }
+    restore();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const login = useCallback(async (email, password) => {
+    const data = await api('/auth/login', { method: 'POST', body: { email, password } });
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  }, []);
+
+  const register = useCallback(async (payload) => {
+    const data = await api('/auth/register', { method: 'POST', body: payload });
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  }, []);
+
+  const logout = useCallback(async () => {
+    // Ask the API to retire the token, then forget it locally. If the request fails
+    // (offline, expired) the browser still signs out.
+    try {
+      await api('/auth/logout', { method: 'POST' });
+    } catch {
+      // nothing to do: the token is dropped below either way
+    }
+    setToken('');
+    setUser(null);
+  }, []);
+
+  const updateProfile = useCallback(async (payload) => {
+    const data = await api('/auth/me', { method: 'PATCH', body: payload });
+    setUser(data.user);
+    return data.user;
+  }, []);
+
+  const toggleWishlist = useCallback(
+    async (productId) => {
+      if (!user) return null;
+      const saved = (user.wishlist || []).includes(String(productId));
+      const data = saved
+        ? await api(`/wishlist/${productId}`, { method: 'DELETE' })
+        : await api(`/wishlist/${productId}`, { method: 'POST' });
+      setUser((current) => ({ ...current, wishlist: data.items }));
+      return !saved;
+    },
+    [user]
+  );
+
+  const value = useMemo(
+    () => ({ user, ready, isAdmin: user && user.role === 'admin', login, register, logout, updateProfile, toggleWishlist }),
+    [user, ready, login, register, logout, updateProfile, toggleWishlist]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useAuth must be used inside AuthProvider');
+  return context;
+}

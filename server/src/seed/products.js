@@ -1,0 +1,553 @@
+// The Wekala catalogue: clothing in OK Store, sneakers in Trend. Copy is written
+// per language, not translated word for word, and every photo is bundled with
+// the storefront in web/public/img/products.
+const P = (p) => p;
+
+const products = [
+  // ------------------------------------------------------- OK Store · tees
+  P({
+    slug: 'heavyweight-tee-black',
+    shop: 'ok-store',
+    type: 'tees',
+    brand: 'Nile Cotton',
+    price: 790,
+    compareAtPrice: 950,
+    stock: 34,
+    image: '/img/products/heavyweight-tee-black.jpg',
+    images: ['/img/products/heavyweight-tee-black.jpg', '/img/products/heavyweight-tee-black-2.jpg', '/img/products/heavyweight-tee-black-3.jpg'],
+    featured: true,
+    name: { en: 'Heavyweight Cotton Tee', ar: 'تي شيرت قطن تقيل' },
+    description: {
+      en: 'A 240 gsm tee in long-staple Egyptian cotton, garment washed so it keeps its shape and gets softer with every wear. Straight body, ribbed collar, no logo on the front.',
+      ar: 'تي شيرت من قطن مصري طويل التيلة بوزن ٢٤٠ جرام، مغسول بعد الحياكة عشان يحافظ على شكله ويلين كل مرة تلبسه. قصّة مستقيمة، رقبة مضلّعة، ومن غير أي لوجو من قدام.',
+    },
+    details: {
+      en: ['100% Egyptian cotton, 240 gsm', 'Relaxed straight fit, true to size', 'Machine wash cold, line dry'],
+      ar: ['قطن مصري ١٠٠٪، ٢٤٠ جرام', 'قصّة مستقيمة مريحة، مقاسه طبيعي', 'غسيل مكنة بماء بارد، تنشيف على الحبل'],
+    },
+  }),
+  P({
+    slug: 'crew-tee-white',
+    shop: 'ok-store',
+    type: 'tees',
+    brand: 'Nile Cotton',
+    price: 690,
+    stock: 41,
+    image: '/img/products/crew-tee-white.jpg',
+    images: ['/img/products/crew-tee-white.jpg', '/img/products/crew-tee-white-2.jpg', '/img/products/crew-tee-white-3.jpg'],
+    name: { en: 'Crew Neck Tee', ar: 'تي شيرت برقبة دائرية' },
+    description: {
+      en: 'The plain white tee that holds its neckline. Combed cotton, a collar with real ribbing, and a hem long enough to stay tucked in.',
+      ar: 'التي شيرت الأبيض السادة اللي رقبته مش هتفرط. قطن مُمشّط، رقبة مضلّعة بجد، وطولة تكفي إنك تحشره.',
+    },
+    details: {
+      en: ['Combed cotton, 180 gsm', 'Regular fit, crew neck', 'Machine wash cold with whites'],
+      ar: ['قطن ممشّط ١٨٠ جرام', 'قصّة عادية برقبة دائرية', 'غسيل مكنة بارد مع الأبيض'],
+    },
+  }),
+  P({
+    slug: 'everyday-tee-two-pack',
+    shop: 'ok-store',
+    type: 'tees',
+    brand: 'Nile Cotton',
+    price: 1290,
+    compareAtPrice: 1580,
+    stock: 22,
+    image: '/img/products/tee-trio.jpg',
+    images: ['/img/products/tee-trio.jpg', '/img/products/tee-trio-2.jpg', '/img/products/tee-trio-3.jpg'],
+    name: { en: 'Everyday Two-Pack', ar: 'باكيتين تي شيرت' },
+    description: {
+      en: 'Two tees, one black and one pale sage, cut from the same cloth as our heavyweight tee. Buy them together and pay less than two singles.',
+      ar: 'اتنين تي شيرت، واحد أسود وواحد أخضر فاتح، من نفس قماش التي شيرت التقيل. خدهم مع بعض وادفع أقل من تمن اتنين.',
+    },
+    details: {
+      en: ['Two tees, 220 gsm cotton', 'One black, one sage', 'Same fit as the heavyweight tee'],
+      ar: ['اتنين تي شيرت، قطن ٢٢٠ جرام', 'واحد أسود وواحد أخضر سيدج', 'نفس قصّة التي شيرت التقيل'],
+    },
+  }),
+  P({
+    slug: 'garment-dyed-tee',
+    shop: 'ok-store',
+    type: 'tees',
+    brand: 'Nile Cotton',
+    price: 750,
+    stock: 18,
+    image: '/img/products/sage-tee.jpg',
+    images: ['/img/products/sage-tee.jpg', '/img/products/sage-tee-2.jpg', '/img/products/sage-tee-3.jpg'],
+    name: { en: 'Garment-Dyed Tee', ar: 'تي شيرت مصبوغ بعد الحياكة' },
+    description: {
+      en: 'Dyed after it was sewn, so the colour sits soft and fades where you fold it. No two pieces come out exactly the same.',
+      ar: 'اتصبغ بعد الحياكة، فالنبيتي بيطلع طري وبيخف لونه عند الطيّات. مفيش قطعتين بيطلعوا زي بعض بالظبط.',
+    },
+    details: {
+      en: ['Garment-dyed cotton, 200 gsm', 'Colour softens with washing', 'Cold wash, inside out'],
+      ar: ['قطن مصبوغ بعد الحياكة ٢٠٠ جرام', 'اللون بيلين مع الغسيل', 'غسيل بارد ومقلوب'],
+    },
+  }),
+
+  // ----------------------------------------------------- OK Store · shirts
+  P({
+    slug: 'oxford-shirt',
+    shop: 'ok-store',
+    type: 'shirts',
+    brand: 'Nile Cotton',
+    price: 1290,
+    stock: 26,
+    image: '/img/products/oxford-shirt.jpg',
+    images: ['/img/products/oxford-shirt.jpg', '/img/products/oxford-shirt-2.jpg', '/img/products/oxford-shirt-3.jpg'],
+    featured: true,
+    name: { en: 'Oxford Shirt', ar: 'قميص أوكسفورد' },
+    description: {
+      en: 'The shirt that works on a Thursday morning and a Friday night. Woven oxford cloth with a soft roll to the collar, single chest pocket, hem cut to wear out or tucked in.',
+      ar: 'القميص اللي يمشي في الصبح وفي الخروجة بالليل. قماش أوكسفورد منسوج برقبة طرية، جيب واحد على الصدر، وطولة تناسب إنك تسيبه بره أو تحشره.',
+    },
+    details: {
+      en: ['Oxford cotton, 140 gsm', 'Button-down collar, single pocket', 'Cut for a regular fit'],
+      ar: ['قطن أوكسفورد ١٤٠ جرام', 'رقبة بزرار وجيب واحد', 'قصّة عادية مش ضيقة'],
+    },
+  }),
+  P({
+    slug: 'chambray-work-shirt',
+    shop: 'ok-store',
+    type: 'shirts',
+    brand: 'Delta Denim',
+    price: 1390,
+    stock: 14,
+    image: '/img/products/chambray-shirt.jpg',
+    images: ['/img/products/chambray-shirt.jpg', '/img/products/chambray-shirt-2.jpg', '/img/products/chambray-shirt-3.jpg'],
+    name: { en: 'Chambray Work Shirt', ar: 'قميص شغل شامبر' },
+    description: {
+      en: 'A work shirt in indigo chambray, cut a little boxier than the oxford with two chest pockets and a straight hem. It fades like denim because it is woven like denim.',
+      ar: 'قميص شغل من الشامبر النيلي، قصّته أوسع شوية من الأوكسفورد، بجيبين على الصدر وطولة مستقيمة. بيفتح لونه زي الجينز لأنه منسوج زي الجينز.',
+    },
+    details: {
+      en: ['Indigo cotton chambray', 'Two chest pockets, straight hem', 'Wears in, not out'],
+      ar: ['شامبر قطن نيلي', 'جيبين على الصدر وطولة مستقيمة', 'بيتحسن مع اللبس مش بيبوظ'],
+    },
+  }),
+
+  // --------------------------------------------------- OK Store · knitwear
+  P({
+    slug: 'merino-crew-sweater',
+    shop: 'ok-store',
+    type: 'knitwear',
+    brand: 'North Loom',
+    price: 1850,
+    stock: 16,
+    image: '/img/products/merino-crew-sweater.jpg',
+    images: ['/img/products/merino-crew-sweater.jpg', '/img/products/merino-crew-sweater-2.jpg', '/img/products/merino-crew-sweater-3.jpg'],
+    featured: true,
+    name: { en: 'Merino Crew Sweater', ar: 'بلوفر ميرينو' },
+    description: {
+      en: 'Fine-gauge merino that sits under a jacket without bulk and still holds heat on a cold night. Ribbed cuffs and hem, fully fashioned shoulders.',
+      ar: 'ميرينو رفيع يلبس تحت الجاكيت من غير ما يبان تخين، ويدفّي في الليالي الباردة. أساور وطولة مضلّعة، وأكتاف متشكّلة على المقاس.',
+    },
+    details: {
+      en: ['100% extra-fine merino wool', '14 gauge knit', 'Hand wash cold or dry clean'],
+      ar: ['صوف ميرينو فائق النعومة ١٠٠٪', 'تريكو ١٤ جيج', 'غسيل يد بماء بارد أو دراي كلين'],
+    },
+  }),
+  P({
+    slug: 'shawl-collar-cardigan',
+    shop: 'ok-store',
+    type: 'knitwear',
+    brand: 'North Loom',
+    price: 2250,
+    stock: 9,
+    image: '/img/products/shawl-cardigan.jpg',
+    images: ['/img/products/shawl-cardigan.jpg', '/img/products/shawl-cardigan-2.jpg', '/img/products/shawl-cardigan-3.jpg'],
+    name: { en: 'Shawl Collar Cardigan', ar: 'كارديجان برقبة شال' },
+    description: {
+      en: 'A chunky lambswool cardigan with a deep shawl collar and horn buttons. The kind of layer you keep on a chair and reach for every evening.',
+      ar: 'كارديجان لامبسوول تقيل برقبة شال عميقة وأزرار قرن. من الحاجات اللي تفضل مرمية على الكرسي وتاخدها كل ليلة.',
+    },
+    details: {
+      en: ['Lambswool blend, 5 gauge', 'Horn buttons, deep shawl collar', 'Hand wash cold, dry flat'],
+      ar: ['خلطة لامبسوول ٥ جيج', 'أزرار قرن ورقبة شال عميقة', 'غسيل يد بارد وتنشيف مسطح'],
+    },
+  }),
+  P({
+    slug: 'loopback-sweatshirt',
+    shop: 'ok-store',
+    type: 'knitwear',
+    brand: 'North Loom',
+    price: 1450,
+    stock: 24,
+    image: '/img/products/loopback-sweatshirt.jpg',
+    images: ['/img/products/loopback-sweatshirt.jpg', '/img/products/loopback-sweatshirt-2.jpg', '/img/products/loopback-sweatshirt-3.jpg'],
+    name: { en: 'Loopback Sweatshirt', ar: 'سويت شيرت لوب باك' },
+    description: {
+      en: 'Knitted on old loopback machines, so the inside is a soft pile that never pills flat. Set-in sleeves, ribbed collar, no drawcord, no print.',
+      ar: 'محبوك على مكن لوب باك قديمة، فمن جوه بيطلع وبر ناعم مش بيتكوّم. أكمام مركّبة، رقبة مضلّعة، من غير رباط ومن غير طبعة.',
+    },
+    details: {
+      en: ['400 gsm loopback cotton', 'Set-in sleeves, ribbed trims', 'Machine wash cold, inside out'],
+      ar: ['قطن لوب باك ٤٠٠ جرام', 'أكمام مركّبة وحواف مضلّعة', 'غسيل مكنة بارد ومقلوب'],
+    },
+  }),
+
+  // -------------------------------------------------- OK Store · outerwear
+  P({
+    slug: 'canvas-chore-jacket',
+    shop: 'ok-store',
+    type: 'outerwear',
+    brand: 'Delta Denim',
+    price: 2400,
+    stock: 11,
+    image: '/img/products/canvas-chore-jacket.jpg',
+    images: ['/img/products/canvas-chore-jacket.jpg', '/img/products/canvas-chore-jacket-2.jpg', '/img/products/canvas-chore-jacket-3.jpg'],
+    featured: true,
+    name: { en: 'Canvas Chore Jacket', ar: 'جاكيت شغل كانفاس' },
+    description: {
+      en: 'A four-pocket chore jacket in dry cotton canvas that starts stiff and ends up shaped like you. Patch pockets deep enough for a phone and a notebook.',
+      ar: 'جاكيت شغل بأربع جيوب من كانفاس قطن جاف، بيبدأ ناشف وبعدين ياخد شكل جسمك. جيوب بارزة تكفي موبايل ودفتر.',
+    },
+    details: {
+      en: ['12 oz cotton canvas', 'Four patch pockets, corozo buttons', 'Machine wash cold, hang dry'],
+      ar: ['كانفاس قطن ١٢ أونصة', 'أربع جيوب بارزة وأزرار كوروزو', 'غسيل مكنة بارد وتنشيف على الحبل'],
+    },
+  }),
+  P({
+    slug: 'trucker-jacket',
+    shop: 'ok-store',
+    type: 'outerwear',
+    brand: 'Delta Denim',
+    price: 2150,
+    stock: 13,
+    image: '/img/products/denim-jacket.jpg',
+    images: ['/img/products/denim-jacket.jpg', '/img/products/denim-jacket-2.jpg', '/img/products/denim-jacket-3.jpg'],
+    name: { en: 'Trucker Jacket', ar: 'جاكيت جينز' },
+    description: {
+      en: 'Rigid 13 oz denim, cut short at the waist so it sits over a sweater without swallowing it. Copper rivets, a corduroy collar, and it only gets better after the first wash.',
+      ar: 'جينز ١٣ أونصة ناشف، قصير عند الوسط عشان يلبس فوق بلوفر من غير ما ياكله. مسامير نحاس ورقبة قطيفة، وبيبقى أحلى بعد أول غسلة.',
+    },
+    details: {
+      en: ['13 oz rigid denim', 'Corduroy collar, copper rivets', 'Wash rarely, cold, inside out'],
+      ar: ['جينز ناشف ١٣ أونصة', 'رقبة قطيفة ومسامير نحاس', 'اغسله قليل، بارد، ومقلوب'],
+    },
+  }),
+  P({
+    slug: 'leather-biker-jacket',
+    shop: 'ok-store',
+    type: 'outerwear',
+    brand: 'Cairo Atelier',
+    price: 6900,
+    stock: 4,
+    image: '/img/products/leather-biker-jacket.jpg',
+    images: ['/img/products/leather-biker-jacket.jpg', '/img/products/leather-biker-jacket-2.jpg', '/img/products/leather-biker-jacket-3.jpg'],
+    name: { en: 'Leather Biker Jacket', ar: 'جاكيت جلد بيكر' },
+    description: {
+      en: 'Full-grain lambskin, asymmetric zip, and a lining heavy enough to slide on over a shirt. Cut close to the body; it gives a little after a month of wear.',
+      ar: 'جلد لامب سكين كامل الحبة، سحاب مائل، وبطانة تقيلة تخليك تلبسه فوق قميص بسهولة. قصّته قريبة من الجسم، وبتوسّع شوية بعد شهر لبس.',
+    },
+    details: {
+      en: ['Full-grain lambskin', 'Asymmetric zip, two zip pockets', 'Leather specialist clean only'],
+      ar: ['جلد لامب سكين كامل الحبة', 'سحاب مائل وجيبين بسحاب', 'تنظيف عند متخصص جلد بس'],
+    },
+  }),
+  P({
+    slug: 'cotton-bomber',
+    shop: 'ok-store',
+    type: 'outerwear',
+    brand: 'Cairo Atelier',
+    price: 2650,
+    stock: 7,
+    image: '/img/products/bomber-jacket.jpg',
+    images: ['/img/products/bomber-jacket.jpg', '/img/products/bomber-jacket-2.jpg', '/img/products/bomber-jacket-3.jpg'],
+    name: { en: 'Cotton Bomber', ar: 'بومبر قطن' },
+    description: {
+      en: 'A clean bomber in matte cotton twill with ribbed cuffs and a two-way zip. Light enough for a Cairo evening in October.',
+      ar: 'بومبر نضيف من تويل قطن مطفي بأساور مضلّعة وسحاب من الاتجاهين. خفيف يناسب ليلة أكتوبر في القاهرة.',
+    },
+    details: {
+      en: ['Cotton twill, matte finish', 'Two-way zip, ribbed trims', 'Machine wash cold, hang dry'],
+      ar: ['تويل قطن بلمعة مطفية', 'سحاب من الاتجاهين وحواف مضلّعة', 'غسيل مكنة بارد وتنشيف على الحبل'],
+    },
+  }),
+  P({
+    slug: 'quilted-liner-jacket',
+    shop: 'ok-store',
+    type: 'outerwear',
+    brand: 'Cairo Atelier',
+    price: 1950,
+    stock: 15,
+    image: '/img/products/quilted-liner-jacket.jpg',
+    images: ['/img/products/quilted-liner-jacket.jpg', '/img/products/quilted-liner-jacket-2.jpg', '/img/products/quilted-liner-jacket-3.jpg'],
+    name: { en: 'Quilted Liner Jacket', ar: 'جاكيت مبطن خفيف' },
+    description: {
+      en: 'The thin quilted layer that lives in a bag from November to March. Wears under a coat on the cold days and on its own on the warm ones.',
+      ar: 'الطبقة الخفيفة المبطنة اللي تفضل في الشنطة من نوفمبر لمارس. تلبسها تحت بالطو في الأيام الباردة، ولوحدها في الأيام الدافية.',
+    },
+    details: {
+      en: ['Recycled polyester shell and fill', 'Snap front, two hand pockets', 'Packs into its own pocket'],
+      ar: ['بوليستر معاد تدويره للحافة والحشو', 'زرار ضغط وجيبين للإيد', 'بيتطبق في جيبه'],
+    },
+  }),
+
+  // ----------------------------------------------------- OK Store · denim
+  P({
+    slug: 'selvedge-straight-jeans',
+    shop: 'ok-store',
+    type: 'denim',
+    brand: 'Delta Denim',
+    price: 2150,
+    stock: 19,
+    image: '/img/products/selvedge-jeans.jpg',
+    images: ['/img/products/selvedge-jeans.jpg', '/img/products/selvedge-jeans-2.jpg', '/img/products/selvedge-jeans-3.jpg'],
+    featured: true,
+    name: { en: 'Selvedge Straight Jeans', ar: 'بنطلون جينز سيلفدج' },
+    description: {
+      en: 'Woven on shuttle looms in a small mill, so the edge is clean and the fade comes in where you sit and walk. Straight leg, mid rise, button fly.',
+      ar: 'منسوج على أنوال قديمة في مصنع صغير، فالحافة نضيفة واللون بيفتح في الأماكن اللي تقعد وتمشي فيها. ساق مستقيمة، وسط عالي شوية، وسحاب أزرار.',
+    },
+    details: {
+      en: ['14 oz selvedge denim', 'Straight leg, mid rise', 'Wash cold and rarely, inside out'],
+      ar: ['جينز سيلفدج ١٤ أونصة', 'ساق مستقيمة ووسط متوسط', 'غسيل بارد وقليل ومقلوب'],
+    },
+  }),
+
+  // -------------------------------------------------------- Trend · running
+  P({
+    slug: 'velocity-runner',
+    shop: 'trend',
+    type: 'running',
+    brand: 'Solstice',
+    price: 3200,
+    stock: 20,
+    image: '/img/products/velocity-runner.jpg',
+    images: ['/img/products/velocity-runner.jpg', '/img/products/velocity-runner-2.jpg', '/img/products/velocity-runner-3.jpg'],
+    featured: true,
+    name: { en: 'Velocity Runner', ar: 'فيلوسيتي رانر' },
+    description: {
+      en: 'A daily trainer with a rockered sole that keeps you rolling forward on tired legs. Knit upper, 8 mm drop, and enough rubber under the heel for the street.',
+      ar: 'كوتشي جري يومي بنعل متقوّس بيخليك تكمل للأمام حتى لو رجلك تعبت. وش من التريكو، فرق ٨ مل بين الكعب والقدام، ومطاط تحت الكعب يكفي الشارع.',
+    },
+    details: {
+      en: ['Knit upper, 265 g in size 42', '8 mm drop, rockered foam midsole', 'Rubber outsole at heel and toe'],
+      ar: ['وش تريكو، ٢٦٥ جرام في مقاس ٤٢', 'فرق ٨ مل ونعل فوم متقوّس', 'مطاط في الكعب والقدام'],
+    },
+  }),
+  P({
+    slug: 'tempo-runner',
+    shop: 'trend',
+    type: 'running',
+    brand: 'Solstice',
+    price: 2950,
+    stock: 24,
+    image: '/img/products/tempo-runner.jpg',
+    images: ['/img/products/tempo-runner.jpg', '/img/products/tempo-runner-2.jpg', '/img/products/tempo-runner-3.jpg'],
+    name: { en: 'Tempo Runner', ar: 'تيمبو رانر' },
+    description: {
+      en: 'Built for the fast half of a run. Lighter foam, a snug midfoot, and a heel counter that stops the shoe sliding when you pick the pace up.',
+      ar: 'معمول للنص السريع من الجرية. فوم أخف، وسط ماسك، وكعب ثابت يمنع الكوتشي يزحلق لما تزوّد السرعة.',
+    },
+    details: {
+      en: ['Engineered mesh upper', '6 mm drop, 235 g in size 42', 'Reflective heel strip'],
+      ar: ['وش ميش مهندس', 'فرق ٦ مل، ٢٣٥ جرام في مقاس ٤٢', 'شريط عاكس على الكعب'],
+    },
+  }),
+  P({
+    slug: 'glow-runner',
+    shop: 'trend',
+    type: 'running',
+    brand: 'Solstice',
+    price: 3450,
+    stock: 12,
+    image: '/img/products/glow-runner.jpg',
+    images: ['/img/products/glow-runner.jpg', '/img/products/glow-runner-2.jpg', '/img/products/glow-runner-3.jpg'],
+    featured: true,
+    name: { en: 'Glow Runner', ar: 'جلو رانر' },
+    description: {
+      en: 'The loud one. Neon upper, a thick stack of foam, and a wide platform that makes long slow kilometres feel shorter.',
+      ar: 'الواحد اللافت. وش نيون، طبقة فوم تخينة، وقاعدة عريضة تخلي الكيلومترات الطويلة تبان أقصر.',
+    },
+    details: {
+      en: ['Neon knit upper, 290 g in size 42', '10 mm drop, max-cushion foam', 'Wide platform for stability'],
+      ar: ['وش تريكو نيون، ٢٩٠ جرام في مقاس ٤٢', 'فرق ١٠ مل وفوم بأقصى تنعيم', 'قاعدة عريضة للثبات'],
+    },
+  }),
+  P({
+    slug: 'drift-runner',
+    shop: 'trend',
+    type: 'running',
+    brand: 'Solstice',
+    price: 2800,
+    stock: 17,
+    image: '/img/products/drift-runner.jpg',
+    images: ['/img/products/drift-runner.jpg', '/img/products/drift-runner-2.jpg', '/img/products/drift-runner-3.jpg'],
+    name: { en: 'Drift Runner', ar: 'دريفت رانر' },
+    description: {
+      en: 'A neutral trainer for easy days and long walks. Soft heel, roomy toe box, and a sole that bends where your foot does.',
+      ar: 'كوتشي محايد للأيام الهادية والمشي الطويل. كعب طري، مقدمة واسعة، ونعل بينثني في نفس مكان رجلك.',
+    },
+    details: {
+      en: ['Breathable mesh upper', '8 mm drop, 270 g in size 42', 'Removable insole'],
+      ar: ['وش ميش يتهوّى', 'فرق ٨ مل، ٢٧٠ جرام في مقاس ٤٢', 'نعل داخلي بيتشال'],
+    },
+  }),
+
+  // ---------------------------------------------------------- Trend · court
+  P({
+    slug: 'court-classic',
+    shop: 'trend',
+    type: 'court',
+    brand: 'Cobalt',
+    price: 2450,
+    stock: 26,
+    image: '/img/products/court-classic.jpg',
+    images: ['/img/products/court-classic.jpg', '/img/products/court-classic-2.jpg', '/img/products/court-classic-3.jpg'],
+    featured: true,
+    name: { en: 'Court Classic', ar: 'كورت كلاسيك' },
+    description: {
+      en: 'A leather court shoe with a clean toe and a flat sole. Goes with jeans, goes with a suit, and does not look new for long in a good way.',
+      ar: 'كوتشي كورت من الجلد بمقدمة نضيفة ونعل مسطح. يمشي مع الجينز ويمشي مع البدلة، وبيتقادم بشكل حلو.',
+    },
+    details: {
+      en: ['Full-grain leather upper', 'Cupsole with stitched toe', 'Leather lining, cotton laces'],
+      ar: ['وش جلد كامل الحبة', 'نعل مقعّر بمقدمة مخيطة', 'بطانة جلد ورباط قطن'],
+    },
+  }),
+  P({
+    slug: 'oxford-low',
+    shop: 'trend',
+    type: 'court',
+    brand: 'Cobalt',
+    price: 2750,
+    stock: 15,
+    image: '/img/products/oxford-low.jpg',
+    images: ['/img/products/oxford-low.jpg', '/img/products/oxford-low-2.jpg', '/img/products/oxford-low-3.jpg'],
+    name: { en: 'Oxford Low', ar: 'أوكسفورد لو' },
+    description: {
+      en: 'Brown leather, a gum sole, and a shape taken from a dress shoe rather than a trainer. The one pair that works from a meeting to a wedding.',
+      ar: 'جلد بني، نعل جم، وشكل مأخوذ من جزمة كلاسيك مش من كوتشي. البير اللي يمشي من الاجتماع للفرح.',
+    },
+    details: {
+      en: ['Oiled leather upper', 'Gum rubber outsole', 'Cushioned leather footbed'],
+      ar: ['وش جلد مزيت', 'نعل مطاط جم', 'فرش جلد مبطّن'],
+    },
+  }),
+  P({
+    slug: 'club-90',
+    shop: 'trend',
+    type: 'court',
+    brand: 'Cobalt',
+    price: 3900,
+    stock: 6,
+    image: '/img/products/club-90.jpg',
+    images: ['/img/products/club-90.jpg', '/img/products/club-90-2.jpg', '/img/products/club-90-3.jpg'],
+    name: { en: 'Club 90', ar: 'كلوب ٩٠' },
+    description: {
+      en: 'A high-cut white leather trainer with a chunky sole, cut like the club shoes of the nineties. Heavy in the hand, light enough on the foot.',
+      ar: 'كوتشي جلد أبيض عالي بنعل تخين، مقصوص زي كوتشيات النوادي في التسعينات. تقيل في إيدك وخفيف في رجلك.',
+    },
+    details: {
+      en: ['White leather upper', 'Chunky rubber midsole', 'Padded collar, high cut'],
+      ar: ['وش جلد أبيض', 'نعل مطاط تخين', 'رقبة مبطنة وعالية'],
+    },
+  }),
+
+  // ------------------------------------------------------ Trend · lifestyle
+  P({
+    slug: 'studio-trainer',
+    shop: 'trend',
+    type: 'lifestyle',
+    brand: 'Kestrel',
+    price: 2650,
+    stock: 21,
+    image: '/img/products/studio-trainer.jpg',
+    images: ['/img/products/studio-trainer.jpg', '/img/products/studio-trainer-2.jpg', '/img/products/studio-trainer-3.jpg'],
+    featured: true,
+    name: { en: 'Studio Trainer', ar: 'ستوديو ترينر' },
+    description: {
+      en: 'A colourful everyday trainer built on a flat sole, with a suede toe bumper and laces you can actually keep tied.',
+      ar: 'كوتشي يومي ملوّن على نعل مسطح، بمقدمة شمواه ورباط بيفضل مربوط بجد.',
+    },
+    details: {
+      en: ['Mesh and suede upper', 'Flat rubber sole', 'Unisex sizing'],
+      ar: ['وش ميش وشمواه', 'نعل مطاط مسطح', 'مقاسات للرجالة والستات'],
+    },
+  }),
+  P({
+    slug: 'shadow-knit',
+    shop: 'trend',
+    type: 'lifestyle',
+    brand: 'Kestrel',
+    price: 3100,
+    stock: 13,
+    image: '/img/products/shadow-knit.jpg',
+    images: ['/img/products/shadow-knit.jpg', '/img/products/shadow-knit-2.jpg', '/img/products/shadow-knit-3.jpg'],
+    name: { en: 'Shadow Knit', ar: 'شادو نيت' },
+    description: {
+      en: 'All black, knitted as one piece, with a sole that disappears into the upper. The quietest shoe in the shop.',
+      ar: 'أسود بالكامل، محبوك قطعة واحدة، بنعل بيتداخل مع الوش. أهدى كوتشي في المحل.',
+    },
+    details: {
+      en: ['One-piece knit upper', 'Black-on-black sole', 'Sock-like fit, take half a size up'],
+      ar: ['وش تريكو قطعة واحدة', 'نعل أسود على أسود', 'لبسة زي الشراب، خد نص مقاس أكبر'],
+    },
+  }),
+  P({
+    slug: 'sand-slip-on',
+    shop: 'trend',
+    type: 'lifestyle',
+    brand: 'Kestrel',
+    price: 1850,
+    stock: 30,
+    image: '/img/products/sand-slip-on.jpg',
+    images: ['/img/products/sand-slip-on.jpg', '/img/products/sand-slip-on-2.jpg', '/img/products/sand-slip-on-3.jpg'],
+    name: { en: 'Sand Slip-On', ar: 'ساند سليب أون' },
+    description: {
+      en: 'A canvas slip-on in sand with an elastic gusset, for the days you cannot be bothered with laces. Washable, and it dries overnight.',
+      ar: 'سليب أون كانفاس بلون الرملة بقطعة مطاط، للأيام اللي مش ناقصها رباط. بيتغسل وبيجف في ليلة.',
+    },
+    details: {
+      en: ['Cotton canvas upper', 'Elastic gusset, no laces', 'Machine washable, air dry'],
+      ar: ['وش كانفاس قطن', 'قطعة مطاط ومن غير رباط', 'غسيل مكنة وتنشيف في الهوا'],
+    },
+  }),
+
+  // ---------------------------------------------------------- Trend · trail
+  P({
+    slug: 'terra-trail',
+    shop: 'trend',
+    type: 'trail',
+    brand: 'Northline',
+    price: 3600,
+    stock: 10,
+    image: '/img/products/terra-trail.jpg',
+    images: ['/img/products/terra-trail.jpg', '/img/products/terra-trail-2.jpg', '/img/products/terra-trail-3.jpg'],
+    featured: true,
+    name: { en: 'Terra Trail', ar: 'تيرا تريل' },
+    description: {
+      en: 'Lugs deep enough for sand and rock, a rock plate under the forefoot, and a quick-dry upper. Built for the desert tracks outside the city.',
+      ar: 'نقشة نعل غويطة تكفي الرمل والصخر، صفيحة صلبة تحت مقدمة الرجل، ووش بيجف بسرعة. معمول لتركات الصحرا بره البلد.',
+    },
+    details: {
+      en: ['4 mm lugs, sticky rubber', 'Rock plate under the forefoot', 'Quick-dry mesh upper'],
+      ar: ['نقشة ٤ مل ومطاط لزج', 'صفيحة صلبة تحت مقدمة الرجل', 'وش ميش بيجف بسرعة'],
+    },
+  }),
+
+  // ---------------------------------------------------------- Trend · skate
+  P({
+    slug: 'skate-low',
+    shop: 'trend',
+    type: 'skate',
+    brand: 'Kestrel',
+    price: 1950,
+    stock: 23,
+    image: '/img/products/skate-low.jpg',
+    images: ['/img/products/skate-low.jpg', '/img/products/skate-low-2.jpg', '/img/products/skate-low-3.jpg'],
+    name: { en: 'Skate Low', ar: 'سكيت لو' },
+    description: {
+      en: 'A vulcanised skate shoe with a double-stitched toe and a sole that grips the board. Flat, wide, and broken in after a week.',
+      ar: 'كوتشي سكيت مفلكن بمقدمة مخيطة مرتين ونعل بيمسك البورد. مسطح وعريض وبيبقى مريح بعد أسبوع.',
+    },
+    details: {
+      en: ['Suede and canvas upper', 'Vulcanised rubber sole', 'Double-stitched toe cap'],
+      ar: ['وش شمواه وكانفاس', 'نعل مطاط مفلكن', 'مقدمة مخيطة مرتين'],
+    },
+  }),
+];
+
+module.exports = products;

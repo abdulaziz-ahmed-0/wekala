@@ -1,0 +1,71 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { api } from '../api/client';
+import { useLang } from '../i18n';
+import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
+import ProductCard from '../components/ProductCard';
+
+export default function Wishlist() {
+  const { t } = useLang();
+  const { user, toggleWishlist } = useAuth();
+  const { add } = useCart();
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    api('/wishlist')
+      .then((data) => {
+        if (!cancelled) setItems(data.items);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user.wishlist.length]);
+
+  async function remove(product) {
+    await toggleWishlist(product.id);
+    setItems((current) => current.filter((item) => item.id !== product.id));
+  }
+
+  return (
+    <div className="container page">
+      <div className="listing-head">
+        <div>
+          <span className="eyebrow">{t('nav.wishlist')}</span>
+          <h1>{t('nav.wishlist')}</h1>
+        </div>
+      </div>
+
+      {loading ? <div className="page-loading">{t('common.loading')}</div> : null}
+
+      {!loading && items.length === 0 ? (
+        <div className="empty">
+          <h2>{t('account.wishlistEmpty')}</h2>
+          <p>{t('account.wishlistEmptyBody')}</p>
+          <Link className="btn" to="/">
+            {t('common.continueShopping')}
+          </Link>
+        </div>
+      ) : null}
+
+      {items.length > 0 ? (
+        <div className="product-grid">
+          {items.map((product) => (
+            <div key={product.id}>
+              <ProductCard product={product} onAdd={add} />
+              <button type="button" className="link-button small" onClick={() => remove(product)}>
+                {t('common.remove')}
+              </button>
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
