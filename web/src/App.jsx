@@ -30,17 +30,33 @@ function ScrollToTop() {
   return null;
 }
 
+/**
+ * The moment before a page behind a sign-in knows who is asking: the same shimmer the
+ * rest of the site uses, in the shape of the heading that is about to appear, instead of
+ * a stray line of text.
+ */
+function PageGate() {
+  return (
+    <div className="container page">
+      <div className="page-gate" aria-busy="true">
+        <span className="skeleton skeleton-text skeleton-ch-14" />
+        <span className="skeleton skeleton-gate-title" />
+      </div>
+    </div>
+  );
+}
+
 function RequireAuth({ children }) {
   const { user, ready } = useAuth();
   const location = useLocation();
-  if (!ready) return <div className="page-loading">...</div>;
+  if (!ready) return <PageGate />;
   if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   return children;
 }
 
 function RequireAdmin({ children }) {
   const { user, ready, isAdmin } = useAuth();
-  if (!ready) return <div className="page-loading">...</div>;
+  if (!ready) return <PageGate />;
   if (!user) return <Navigate to="/login" replace />;
   if (!isAdmin) return <NoAccess />;
   return children;

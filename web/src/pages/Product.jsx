@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import ProductCard, { Price, Stars } from '../components/ProductCard';
 import { ProductDetailSkeleton } from '../components/Skeleton';
+import NotFound from './NotFound';
 
 export default function Product() {
   const { slug } = useParams();
@@ -16,6 +17,10 @@ export default function Product() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  // A product that is gone (retired, or a link to a slug that never existed) is a
+  // not-found page, not a failure: the API answers 404 and the page says so in the
+  // shop's own words, with the way back.
+  const [missing, setMissing] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [photo, setPhoto] = useState(0);
   const [notice, setNotice] = useState('');
@@ -26,6 +31,7 @@ export default function Product() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setMissing(false);
     setQuantity(1);
     setPhoto(0);
     setNotice('');
@@ -36,8 +42,10 @@ export default function Product() {
           setError('');
         }
       })
-      .catch(() => {
-        if (!cancelled) setError(t('error.generic'));
+      .catch((err) => {
+        if (cancelled) return;
+        if (err.status === 404) setMissing(true);
+        else setError(t('error.generic'));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -48,6 +56,7 @@ export default function Product() {
   }, [slug, t]);
 
   if (loading) return <ProductDetailSkeleton />;
+  if (missing) return <NotFound title={t('error.productGoneTitle')} body={t('error.productGoneBody')} />;
   if (!data) return <div className="container page"><div className="form-error">{error || t('error.generic')}</div></div>;
 
   const { product, reviews, related } = data;

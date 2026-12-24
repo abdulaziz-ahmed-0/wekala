@@ -197,4 +197,146 @@ export function OrderPageSkeleton() {
   );
 }
 
+/* -------------------------------------------------------------- admin
+   The admin screens answer one question at a time: the stats, a table, one form.
+   Their labels and table heads are static copy, so those stay on the page from the
+   first paint and only the values are drawn as placeholders. The columns therefore
+   keep the width their own headings give them, and the panel keeps its height.
+   ------------------------------------------------------------------------ */
+
+/** One placeholder row: a line in every cell, sized like the value that lands there. */
+export function TableRowsSkeleton({ rows = 5, cells = ['skeleton-w-60', 'skeleton-ch-10', 'skeleton-ch-8'] }) {
+  return Array.from({ length: rows }, (_, row) => (
+    <tr key={row} aria-hidden="true">
+      {cells.map((width, cell) => (
+        <td key={cell}>
+          <SkeletonLine width={width} />
+        </td>
+      ))}
+    </tr>
+  ));
+}
+
+/** The four numbers at the top of the dashboard, in their own cards. */
+export function StatGridSkeleton({ count = 4 }) {
+  return (
+    <div className="stat-grid" aria-busy="true">
+      {Array.from({ length: count }, (_, index) => (
+        <div className="stat" key={index}>
+          <span>
+            <SkeletonLine width="skeleton-ch-8" />
+          </span>
+          <strong>
+            <SkeletonLine width="skeleton-ch-6" />
+          </strong>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Rows of the products table: the photo and the two lines of the name cell, the
+    numbers, and the two buttons at the end of the row. */
+export function ProductRowsSkeleton({ rows = 8 }) {
+  return Array.from({ length: rows }, (_, row) => (
+    <tr key={row} aria-hidden="true">
+      <td>
+        <div className="table-product">
+          <span className="skeleton skeleton-table-thumb" />
+          <div>
+            <SkeletonLine width="skeleton-ch-14" />
+            <span className="muted small">
+              <SkeletonLine width="skeleton-ch-10" />
+            </span>
+          </div>
+        </div>
+      </td>
+      <td><SkeletonLine width="skeleton-ch-6" /></td>
+      <td><SkeletonLine width="skeleton-ch-6" /></td>
+      <td><SkeletonLine width="skeleton-ch-6" /></td>
+      <td><SkeletonLine width="skeleton-ch-3" /></td>
+      <td><SkeletonLine width="skeleton-ch-3" /></td>
+      <td>
+        <div className="table-actions">
+          <span className="skeleton skeleton-button-xs" />
+          <span className="skeleton skeleton-button-xs" />
+        </div>
+      </td>
+    </tr>
+  ));
+}
+
+/** Rows of the orders table: the order number, the customer and the address under
+    it, the date, the counts, the total, the status badge and the status picker. */
+export function AdminOrderRowsSkeleton({ rows = 4 }) {
+  return Array.from({ length: rows }, (_, row) => (
+    <tr key={row} aria-hidden="true">
+      <td><SkeletonLine width="skeleton-ch-10" /></td>
+      <td>
+        <div>
+          <SkeletonLine width="skeleton-ch-10" />
+        </div>
+        <span className="muted small">
+          <SkeletonLine width="skeleton-ch-14" />
+        </span>
+      </td>
+      <td><SkeletonLine width="skeleton-ch-8" /></td>
+      <td><SkeletonLine width="skeleton-ch-3" /></td>
+      <td><SkeletonLine width="skeleton-ch-6" /></td>
+      <td><span className="skeleton skeleton-badge" /></td>
+      <td><span className="skeleton skeleton-select" /></td>
+    </tr>
+  ));
+}
+
+/** The photo strip of the product form: tiles the size of a real photo, so the row
+    is already the right height when the product's own photos land. */
+export function PhotoGridSkeleton({ count = 2 }) {
+  return (
+    <div className="photo-grid" aria-busy="true">
+      {Array.from({ length: count }, (_, index) => (
+        <span className="photo-item photo-item-skeleton" key={index}>
+          <span className="skeleton skeleton-photo" />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** The admin lists on a phone are cards, not tables, so their placeholders are cards
+    too: the same thumb, the same two lines of name, four facts and two buttons. */
+export function AdminCardsSkeleton({ count = 4 }) {
+  return (
+    <div className="admin-cards" aria-busy="true">
+      {Array.from({ length: count }, (_, index) => (
+        <div className="admin-card" key={index} aria-hidden="true">
+          <div className="admin-card-head">
+            <span className="skeleton skeleton-card-thumb" />
+            <div className="admin-card-title">
+              <SkeletonLine width="skeleton-w-80" />
+              <span className="muted small">
+                <SkeletonLine width="skeleton-ch-10" />
+              </span>
+            </div>
+          </div>
+          <div className="admin-card-facts">
+            {[0, 1, 2, 3].map((cell) => (
+              <div key={cell}>
+                <span className="admin-card-label">
+                  <SkeletonLine width="skeleton-ch-6" />
+                </span>
+                <SkeletonLine width="skeleton-ch-8" />
+              </div>
+            ))}
+          </div>
+          <div className="admin-card-actions">
+            <span className="skeleton skeleton-card-button" />
+            <span className="skeleton skeleton-card-button" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default ProductCardSkeleton;

@@ -181,6 +181,33 @@ describe('Products', () => {
     expect(res.status).toBe(422);
   });
 
+  test('takes a retired product out of the admin list', async () => {
+    const { token } = await makeAdmin();
+    const created = await api()
+      .post('/api/admin/products')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        name: { en: 'Retired Runner', ar: 'رانر مسحوب' },
+        description: { en: 'A runner for the test suite.', ar: 'كوتشي للاختبارات.' },
+        details: { en: ['Mesh'], ar: ['ميش'] },
+        shop: 'trend',
+        type: 'running',
+        brand: 'Meridian',
+        price: 1200,
+        stock: 5,
+        image: '/img/products/velocity-runner.jpg',
+      });
+    expect(created.status).toBe(201);
+
+    const listed = await api().get('/api/admin/products').set('Authorization', `Bearer ${token}`);
+    expect(listed.body.items.map((product) => product.slug)).toContain('retired-runner');
+
+    await api().delete(`/api/admin/products/${created.body.product.id}`).set('Authorization', `Bearer ${token}`);
+
+    const after = await api().get('/api/admin/products').set('Authorization', `Bearer ${token}`);
+    expect(after.body.items.map((product) => product.slug)).not.toContain('retired-runner');
+  });
+
   test('validates an admin product payload', async () => {
     const { token } = await makeAdmin();
     const res = await api().post('/api/admin/products').set('Authorization', `Bearer ${token}`).send({ name: { en: 'x' } });

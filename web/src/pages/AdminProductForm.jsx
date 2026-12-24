@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, apiUpload, imageUrl } from '../api/client';
 import { useLang } from '../i18n';
 import { useConfig } from '../context/ConfigContext';
 import AdminNav from '../components/AdminNav';
+import { PhotoGridSkeleton } from '../components/Skeleton';
 import { SHOPS, typesForShop } from '../data/shops';
 
 const EMPTY = {
@@ -19,6 +20,15 @@ const EMPTY = {
   featured: false,
 };
 
+/**
+ * The product form, for a new product or an existing one.
+ *
+ * The fields are the same in both cases, so they are drawn from the first paint: on an
+ * existing product they are held disabled and empty until its values arrive, and the
+ * photo strip shows two placeholder tiles where the photos will be. Nothing in the form
+ * changes size when the product lands, and nothing can be typed into a field that is
+ * about to be filled from the API.
+ */
 export default function AdminProductForm() {
   const { id } = useParams();
   const { t } = useLang();
@@ -39,14 +49,23 @@ export default function AdminProductForm() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(editing);
+  const [missing, setMissing] = useState(false);
 
   useEffect(() => {
-    if (!id) return;
+    if (!id) {
+      setLoading(false);
+      return undefined;
+    }
+    let cancelled = false;
+    setLoading(true);
+    setMissing(false);
     api('/admin/products?limit=100')
       .then((res) => {
+        if (cancelled) return;
         const product = res.items.find((item) => item._id === id);
         if (!product) {
-          setError(t('error.generic'));
+          setMissing(true);
           return;
         }
         setForm({
@@ -63,8 +82,16 @@ export default function AdminProductForm() {
         });
         setImages(product.images && product.images.length ? product.images : [product.image].filter(Boolean));
       })
-      .catch((err) => setError(err.message));
-  }, [id, t]);
+      .catch((err) => {
+        if (!cancelled) setError(err.message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
 
   const types = useMemo(() => typesForShop(form.shop), [form.shop]);
 
@@ -181,133 +208,149 @@ export default function AdminProductForm() {
 
       <div className="admin-layout">
         <AdminNav />
-        <div>
+        <div className="admin-main">
           {notice ? <div className="form-ok">{notice}</div> : null}
           {error ? <div className="form-error">{error}</div> : null}
 
-          <form className="panel" onSubmit={submit}>
-            <div className="form-grid">
-              <div className="field">
-                <label htmlFor="nameEn">{t('admin.productName')}</label>
-                <input id="nameEn" value={form.name.en} onChange={(e) => set('name', { ...form.name, en: e.target.value })} required />
-              </div>
-              <div className="field">
-                <label htmlFor="nameAr">{t('admin.productNameAr')}</label>
-                <input id="nameAr" value={form.name.ar} onChange={(e) => set('name', { ...form.name, ar: e.target.value })} required dir="rtl" />
-              </div>
+          {missing ? (
+            <div className="empty">
+              <h2>{t('admin.productMissing')}</h2>
+              <p>{t('admin.productMissingBody')}</p>
+              <Link className="btn" to="/admin/products">
+                {t('admin.backToProducts')}
+              </Link>
             </div>
+          ) : (
+            <form className={`panel${loading ? ' is-loading' : ''}`} onSubmit={submit} aria-busy={loading}>
+              <fieldset className="form-fields" disabled={loading}>
+                <div className="form-grid">
+                  <div className="field">
+                    <label htmlFor="nameEn">{t('admin.productName')}</label>
+                    <input id="nameEn" value={form.name.en} onChange={(e) => set('name', { ...form.name, en: e.target.value })} required />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="nameAr">{t('admin.productNameAr')}</label>
+                    <input id="nameAr" value={form.name.ar} onChange={(e) => set('name', { ...form.name, ar: e.target.value })} required dir="rtl" />
+                  </div>
+                </div>
 
-            <div className="field">
-              <label htmlFor="descEn">{t('admin.description')}</label>
-              <textarea id="descEn" value={form.description.en} onChange={(e) => set('description', { ...form.description, en: e.target.value })} required />
-            </div>
-            <div className="field">
-              <label htmlFor="descAr">{t('admin.descriptionAr')}</label>
-              <textarea id="descAr" value={form.description.ar} onChange={(e) => set('description', { ...form.description, ar: e.target.value })} required dir="rtl" />
-            </div>
+                <div className="field">
+                  <label htmlFor="descEn">{t('admin.description')}</label>
+                  <textarea id="descEn" value={form.description.en} onChange={(e) => set('description', { ...form.description, en: e.target.value })} required />
+                </div>
+                <div className="field">
+                  <label htmlFor="descAr">{t('admin.descriptionAr')}</label>
+                  <textarea id="descAr" value={form.description.ar} onChange={(e) => set('description', { ...form.description, ar: e.target.value })} required dir="rtl" />
+                </div>
 
-            <div className="form-grid">
-              <div className="field">
-                <label htmlFor="shop">{t('admin.shop')}</label>
-                <select id="shop" value={form.shop} onChange={(e) => setShop(e.target.value)}>
-                  {SHOPS.map((shop) => (
-                    <option key={shop.slug} value={shop.slug}>
-                      {t(`shop.${shop.slug}.name`)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="field">
-                <label htmlFor="type">{t('admin.type')}</label>
-                <select id="type" value={form.type} onChange={(e) => set('type', e.target.value)}>
-                  {types.map((type) => (
-                    <option key={type} value={type}>
-                      {t(`type.${type}`)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="field">
-                <label htmlFor="brand">{t('admin.brand')}</label>
-                <input id="brand" value={form.brand} onChange={(e) => set('brand', e.target.value)} required />
-              </div>
-              <div className="field">
-                <label htmlFor="price">{t('admin.price')}</label>
-                <input id="price" type="number" min="0" value={form.price} onChange={(e) => set('price', e.target.value)} required />
-              </div>
-              <div className="field">
-                <label htmlFor="compare">{t('admin.compareAt')}</label>
-                <input id="compare" type="number" min="0" value={form.compareAtPrice} onChange={(e) => set('compareAtPrice', e.target.value)} />
-              </div>
-              <div className="field">
-                <label htmlFor="stock">{t('admin.stock')}</label>
-                <input id="stock" type="number" min="0" value={form.stock} onChange={(e) => set('stock', e.target.value)} required />
-              </div>
-            </div>
+                <div className="form-grid">
+                  <div className="field">
+                    <label htmlFor="shop">{t('admin.shop')}</label>
+                    <select id="shop" value={form.shop} onChange={(e) => setShop(e.target.value)}>
+                      {SHOPS.map((shop) => (
+                        <option key={shop.slug} value={shop.slug}>
+                          {t(`shop.${shop.slug}.name`)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label htmlFor="type">{t('admin.type')}</label>
+                    <select id="type" value={form.type} onChange={(e) => set('type', e.target.value)}>
+                      {types.map((type) => (
+                        <option key={type} value={type}>
+                          {t(`type.${type}`)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label htmlFor="brand">{t('admin.brand')}</label>
+                    <input id="brand" value={form.brand} onChange={(e) => set('brand', e.target.value)} required />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="price">{t('admin.price')}</label>
+                    <input id="price" type="number" min="0" inputMode="decimal" value={form.price} onChange={(e) => set('price', e.target.value)} required />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="compare">{t('admin.compareAt')}</label>
+                    <input id="compare" type="number" min="0" inputMode="decimal" value={form.compareAtPrice} onChange={(e) => set('compareAtPrice', e.target.value)} />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="stock">{t('admin.stock')}</label>
+                    <input id="stock" type="number" min="0" inputMode="numeric" value={form.stock} onChange={(e) => set('stock', e.target.value)} required />
+                  </div>
+                </div>
 
-            <div className="field">
-              <span className="field-label">{t('admin.photos')}</span>
-              <div className="photo-grid">
-                {images.map((path, index) => (
-                  <figure className={`photo-item${index === 0 ? ' is-cover' : ''}`} key={`${path}-${index}`}>
-                    <img src={imageUrl(path)} alt={t('admin.previewAlt')} />
-                    {index === 0 ? <figcaption>{t('admin.cover')}</figcaption> : null}
-                    <div className="photo-tools">
-                      <button type="button" onClick={() => movePhoto(index, -1)} disabled={index === 0} aria-label={t('admin.moveLeft')} title={t('admin.moveLeft')}>
-                        ‹
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => movePhoto(index, 1)}
-                        disabled={index === images.length - 1}
-                        aria-label={t('admin.moveRight')}
-                        title={t('admin.moveRight')}
-                      >
-                        ›
-                      </button>
-                      <button type="button" className="photo-remove" onClick={() => removePhoto(index)} aria-label={t('admin.removePhoto')} title={t('admin.removePhoto')}>
-                        ×
-                      </button>
+                <div className="field">
+                  <span className="field-label">{t('admin.photos')}</span>
+                  {loading ? (
+                    <PhotoGridSkeleton count={2} />
+                  ) : (
+                    <div className="photo-grid">
+                      {images.map((path, index) => (
+                        <figure className={`photo-item${index === 0 ? ' is-cover' : ''}`} key={`${path}-${index}`}>
+                          <img src={imageUrl(path)} alt={t('admin.previewAlt')} />
+                          {index === 0 ? <figcaption>{t('admin.cover')}</figcaption> : null}
+                          <div className="photo-tools">
+                            <button type="button" onClick={() => movePhoto(index, -1)} disabled={index === 0} aria-label={t('admin.moveLeft')} title={t('admin.moveLeft')}>
+                              ‹
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => movePhoto(index, 1)}
+                              disabled={index === images.length - 1}
+                              aria-label={t('admin.moveRight')}
+                              title={t('admin.moveRight')}
+                            >
+                              ›
+                            </button>
+                            <button type="button" className="photo-remove" onClick={() => removePhoto(index)} aria-label={t('admin.removePhoto')} title={t('admin.removePhoto')}>
+                              ×
+                            </button>
+                          </div>
+                        </figure>
+                      ))}
+
+                      <label className="photo-add" htmlFor="photos">
+                        <span aria-hidden="true">+</span>
+                        <span>{uploading ? t('admin.uploadingPhotos') : t('admin.addPhotos')}</span>
+                      </label>
                     </div>
-                  </figure>
-                ))}
+                  )}
+                  <input
+                    ref={fileInput}
+                    id="photos"
+                    className="sr-only"
+                    type="file"
+                    accept={accepted.join(',')}
+                    multiple
+                    onChange={addPhotos}
+                    disabled={uploading || loading}
+                  />
+                  <p className="form-note">{t('admin.photosHint', { max: maxMb })}</p>
+                </div>
 
-                <label className="photo-add" htmlFor="photos">
-                  <span aria-hidden="true">+</span>
-                  <span>{uploading ? t('admin.uploadingPhotos') : t('admin.addPhotos')}</span>
+                <div className="field">
+                  <label htmlFor="detailsEn">{t('product.details')} (EN)</label>
+                  <textarea id="detailsEn" value={form.details.en} onChange={(e) => set('details', { ...form.details, en: e.target.value })} />
+                </div>
+                <div className="field">
+                  <label htmlFor="detailsAr">{t('product.details')} (AR)</label>
+                  <textarea id="detailsAr" value={form.details.ar} onChange={(e) => set('details', { ...form.details, ar: e.target.value })} dir="rtl" />
+                </div>
+
+                <label className="radio-row" style={{ marginBottom: 16 }}>
+                  <input type="checkbox" checked={form.featured} onChange={(e) => set('featured', e.target.checked)} />
+                  {t('admin.featured')}
                 </label>
-              </div>
-              <input
-                ref={fileInput}
-                id="photos"
-                className="sr-only"
-                type="file"
-                accept={accepted.join(',')}
-                multiple
-                onChange={addPhotos}
-                disabled={uploading}
-              />
-              <p className="form-note">{t('admin.photosHint', { max: maxMb })}</p>
-            </div>
 
-            <div className="field">
-              <label htmlFor="detailsEn">{t('product.details')} (EN)</label>
-              <textarea id="detailsEn" value={form.details.en} onChange={(e) => set('details', { ...form.details, en: e.target.value })} />
-            </div>
-            <div className="field">
-              <label htmlFor="detailsAr">{t('product.details')} (AR)</label>
-              <textarea id="detailsAr" value={form.details.ar} onChange={(e) => set('details', { ...form.details, ar: e.target.value })} dir="rtl" />
-            </div>
-
-            <label className="radio-row" style={{ marginBottom: 16 }}>
-              <input type="checkbox" checked={form.featured} onChange={(e) => set('featured', e.target.checked)} />
-              {t('admin.featured')}
-            </label>
-
-            <button className="btn" type="submit" disabled={busy || uploading}>
-              {busy ? t('common.saving') : t('common.save')}
-            </button>
-          </form>
+                <button className="btn" type="submit" disabled={busy || uploading || loading}>
+                  {busy ? t('common.saving') : t('common.save')}
+                </button>
+              </fieldset>
+            </form>
+          )}
         </div>
       </div>
     </div>

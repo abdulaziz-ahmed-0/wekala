@@ -375,7 +375,13 @@
     "photosHint": "JPG أو PNG أو WebP أو AVIF، لحد {max} ميجا للصورة. اختار كذا صورة مرة واحدة؛ أول صورة هي الغلاف.",
     "photos": "الصور",
     "cover": "الغلاف",
-    "uploadingPhotos": "بيترفع"
+    "uploadingPhotos": "بيترفع",
+    "emptyTable": "مفيش حاجة هنا دلوقتي.",
+    "productMissing": "المنتج ده مش في المحل",
+    "productMissingBody": "يمكن يكون اتشال. لستة المنتجات فيها كل اللي لسه معروض.",
+    "backToProducts": "ارجع للمنتجات",
+    "viewOrder": "افتح الأوردر",
+    "featuredShort": "مميز"
   },
   "status": {
     "pending": "قيد الانتظار",
@@ -394,7 +400,10 @@
     "backHome": "ارجع للمحل",
     "network": "مش قادر أوصل للمحل. الـ API شغال؟",
     "imageType": "اختار صورة JPG أو PNG أو WebP أو AVIF",
-    "imageSize": "الصورة أكبر من {max} ميجا"
+    "imageSize": "الصورة أكبر من {max} ميجا",
+    "productGoneTitle": "المنتج ده مش موجود",
+    "productGoneBody": "يمكن اتشال من المحل، أو اللينك قديم. باقي المنتجات على بعد ضغطة.",
+    "notFoundShops": "أو ادخل محل من الاتنين"
   },
   "footer": {
     "about": "عن وكالة",

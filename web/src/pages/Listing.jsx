@@ -44,6 +44,9 @@ export default function Listing({ search = false }) {
   }, [minPrice, maxPrice]);
 
   useEffect(() => {
+    // A shop that does not exist, or a type it does not carry, has nothing to ask the
+    // API for: the page answers not-found below, and no request goes out to be refused.
+    if (!search && (!meta || (routeType && !meta.types.includes(routeType)))) return undefined;
     let cancelled = false;
     setLoading(true);
     setError('');
@@ -95,7 +98,10 @@ export default function Listing({ search = false }) {
     return t(`shop.${routeShop}.name`);
   }, [search, term, routeType, routeShop, t]);
 
+  // An unknown shop, or a type that shop does not carry (/s/ok-store/c/running), is the
+  // same not-found page: there is no such shelf to show.
   if (!search && !meta) return <NotFound />;
+  if (!search && routeType && !meta.types.includes(routeType)) return <NotFound />;
 
   return (
     <div className="container page" data-shop={routeShop || undefined}>

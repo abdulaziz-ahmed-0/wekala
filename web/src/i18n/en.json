@@ -375,7 +375,13 @@
     "photosHint": "JPG, PNG, WebP or AVIF, up to {max} MB each. Pick several at once; the first photo is the cover.",
     "photos": "Photos",
     "cover": "Cover",
-    "uploadingPhotos": "Uploading photos"
+    "uploadingPhotos": "Uploading photos",
+    "emptyTable": "Nothing here right now.",
+    "productMissing": "This product is not in the shop",
+    "productMissingBody": "It may have been retired. The product list has everything that is still on sale.",
+    "backToProducts": "Back to products",
+    "viewOrder": "View order",
+    "featuredShort": "Featured"
   },
   "status": {
     "pending": "Pending",
@@ -394,7 +400,10 @@
     "backHome": "Back to the shop",
     "network": "Could not reach the shop. Is the API running?",
     "imageType": "Choose a JPG, PNG, WebP or AVIF image",
-    "imageSize": "That image is larger than {max} MB"
+    "imageSize": "That image is larger than {max} MB",
+    "productGoneTitle": "This product is gone",
+    "productGoneBody": "It has left the shelf, or the link is older than the shop. The rest of the catalogue is a click away.",
+    "notFoundShops": "Or walk into a shop"
   },
   "footer": {
     "about": "About",

@@ -3387,3 +3387,507 @@ html[lang='ar'] .address-badge {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* ============================================================
+   Admin screens and the not-found page.
+   ============================================================ */
+
+/* ------------------------------------------------------------ admin
+   The admin pages are a narrow sidebar beside one work area. The sidebar's column is
+   fixed and the work area is the only part that may grow: with a plain `1fr` the table
+   inside it set the column's minimum width and the whole page scrolled sideways on a
+   phone, which is exactly what the table's own scroll container exists to prevent. */
+.admin-layout {
+  grid-template-columns: 200px minmax(0, 1fr);
+}
+
+.admin-main {
+  min-width: 0;
+}
+
+/* The admin search is not the header's search: it stays on a phone, where the header
+   one is put away, and it shares the toolbar row with the shop picker. */
+.admin-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 320px;
+  height: 38px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.admin-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: none;
+  font-size: var(--step-0);
+  outline: none;
+}
+
+.admin-search button {
+  display: flex;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--ink-soft);
+}
+
+.admin-search svg {
+  width: 17px;
+  height: 17px;
+}
+
+.admin-search input[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.admin-filter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The wrapper is the table's positioning context. Without it, a visually hidden span
+   inside a cell is laid out against the page instead, and its box escapes the wrapper's
+   clipping and makes the whole page scroll sideways. */
+.table-wrap {
+  position: relative;
+}
+
+/* A table this wide scrolls inside its own wrapper rather than squeezing its columns
+   into unreadable slivers, so each one states the width below which it stops shrinking. */
+.data-shops {
+  min-width: 300px;
+}
+
+.data-recent {
+  min-width: 440px;
+}
+
+.data-lowstock,
+.data-best {
+  min-width: 300px;
+}
+
+.data-products {
+  min-width: 620px;
+}
+
+.data-orders {
+  min-width: 640px;
+}
+
+.data-products .table-product > div {
+  min-width: 0;
+}
+
+/* The product form is held disabled while its values are on the way. It must look like
+   an empty form, not a switched-off one. */
+.form-fields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.is-loading .form-fields :is(input, select, textarea) {
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+  opacity: 1;
+}
+
+@media (max-width: 900px) {
+  .admin-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  /* On a phone the panel hands its own side padding to the table, so the rows scroll
+     edge to edge inside the panel instead of through a narrow slot in the middle. */
+  .panel {
+    padding: var(--space-4);
+  }
+
+  .table-wrap {
+    margin-inline: calc(-1 * var(--space-4));
+    padding-inline: var(--space-4);
+  }
+
+  .admin-toolbar {
+    gap: var(--space-2);
+  }
+
+  .admin-search {
+    max-width: none;
+  }
+
+  .admin-toolbar select.inline {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* Row actions are tapped with a thumb, not clicked with a mouse. */
+  .table-actions {
+    gap: 6px;
+  }
+
+  .table-actions .btn {
+    min-height: 40px;
+    padding-inline: 14px;
+    font-size: 11px;
+  }
+
+  .admin-filter {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* --------------------------------------------------------- not found
+   The 404 in the shop's own type: the number set in the display serif, one line that
+   says what happened, the two ways back, and the two shops by name with their photos.
+   Logical properties throughout, so it mirrors in Arabic and follows the theme. */
+.not-found {
+  padding-block: var(--space-6) var(--space-8);
+}
+
+.not-found-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+  gap: var(--space-7);
+  align-items: start;
+  padding: var(--space-7);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.not-found-code {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 72px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--line-strong);
+  margin-bottom: var(--space-3);
+}
+
+.not-found-copy h1 {
+  font-size: var(--step-4);
+}
+
+html[lang='ar'] .not-found-copy h1 {
+  font-size: var(--step-3);
+}
+
+.not-found-body {
+  color: var(--ink-soft);
+  max-width: 46ch;
+  margin: var(--space-3) 0 var(--space-5);
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.not-found-shops {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.not-found-shops ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.not-found-shop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  transition: border-color 0.18s var(--ease), background 0.18s var(--ease);
+}
+
+.not-found-shop:hover {
+  border-color: var(--ink);
+  background: var(--paper);
+}
+
+.not-found-shop img {
+  width: 56px;
+  height: 70px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--surface-sunk);
+}
+
+.not-found-shop-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.not-found-shop-text strong {
+  font-weight: 500;
+  font-size: var(--step-0);
+}
+
+.not-found-shop-text em {
+  font-style: normal;
+  font-size: var(--step--1);
+  color: var(--ink-faint);
+}
+
+.not-found-shop svg {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--ink-faint);
+}
+
+html[lang='ar'] .not-found-shop svg {
+  transform: scaleX(-1);
+}
+
+@media (max-width: 900px) {
+  .not-found-sheet {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    padding: var(--space-5);
+  }
+
+  .not-found-code {
+    font-size: 56px;
+  }
+}
+
+@media (max-width: 560px) {
+  .not-found {
+    padding-block: var(--space-4) var(--space-6);
+  }
+
+  .not-found-sheet {
+    padding: var(--space-4);
+    gap: var(--space-5);
+  }
+
+  .not-found-code {
+    font-size: 44px;
+  }
+
+  .not-found-copy h1 {
+    font-size: var(--step-3);
+  }
+
+  /* Both buttons keep their label on one line and share the row; on a narrow phone
+     they wrap onto two rows instead of squeezing the text. */
+  .not-found-actions .btn {
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+
+  .not-found-shop img {
+    width: 48px;
+    height: 60px;
+  }
+}
+
+/* The gate in front of a page that needs a signed-in account: the shape of its heading,
+   drawn with the same shimmer, so the page does not open on a bare line of text. */
+.page-gate {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 420px;
+}
+
+.skeleton-gate-title {
+  height: 34px;
+  width: 60%;
+  border-radius: 6px;
+}
+
+/* ---------------------------------------------- admin placeholders */
+.skeleton-table-thumb {
+  width: 40px;
+  height: 50px;
+  flex: none;
+  border-radius: 4px;
+}
+
+.skeleton-button-xs {
+  width: 48px;
+  height: 30px;
+  border-radius: var(--radius);
+}
+
+.skeleton-select {
+  width: 92px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+.photo-item-skeleton {
+  display: block;
+  pointer-events: none;
+}
+
+.skeleton-photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 0;
+}
+
+@media (max-width: 560px) {
+  .skeleton-button-xs {
+    height: 40px;
+  }
+}
+
+/* ---------------------------------------------- admin lists on a phone
+   The products and the orders pages are tables on a desktop and one card per record on
+   a phone. The card carries every field the row carried and the same actions, so the
+   admin can still edit, delete and change a status without the page going off-screen. */
+.admin-cards {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .admin-table-panel {
+    display: none;
+  }
+
+  .admin-cards {
+    display: grid;
+    /* One card across a phone, two across a small tablet. */
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--space-3);
+  }
+}
+
+.admin-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.admin-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.admin-card-head img {
+  width: 48px;
+  height: 60px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--surface-sunk);
+}
+
+.admin-card-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.admin-card-title strong {
+  font-weight: 500;
+  font-size: var(--step-0);
+  overflow-wrap: anywhere;
+}
+
+.admin-card-title span {
+  overflow-wrap: anywhere;
+}
+
+.admin-card-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2) var(--space-3);
+}
+
+.admin-card-facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-card-facts > .is-wide {
+  grid-column: 1 / -1;
+}
+
+.admin-card-label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+html[lang='ar'] .admin-card-label {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: var(--step--1);
+}
+
+.admin-card-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.admin-card-actions > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.admin-card-actions .btn {
+  min-height: 42px;
+}
+
+.admin-card-select {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-card-select select {
+  width: 100%;
+  height: 42px;
+}
+
+.skeleton-card-thumb {
+  width: 48px;
+  height: 60px;
+  flex: none;
+  border-radius: 6px;
+}
+
+.skeleton-card-button {
+  flex: 1 1 0;
+  height: 42px;
+  border-radius: 8px;
+}

@@ -13,7 +13,10 @@ const { saveImage } = require('../services/image.service');
 const listProducts = asyncHandler(async (req, res) => {
   const page = Math.min(1000, Math.max(1, Number(req.query.page) || 1));
   const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 20));
-  const filter = {};
+  // The admin list is the shop's catalogue, so it leaves out the products that have
+  // been retired: pressing Delete in the list has to take the row with it, otherwise the
+  // admin cannot tell a retire from a failure.
+  const filter = { isActive: true };
   const shop = typeof req.query.shop === 'string' ? req.query.shop : '';
   const type = typeof req.query.type === 'string' ? req.query.type : '';
   if (shop) {
