@@ -86,11 +86,11 @@ export default function Header() {
               <NavLink
                 key={entry.slug}
                 to={`/s/${entry.slug}`}
-                data-accent={entry.accent}
+                data-accent={entry.slug}
                 className={({ isActive }) => `shop-chip${isActive ? ' is-active' : ''}`}
               >
                 <span className="shop-chip-dot" aria-hidden="true" />
-                {t(`shop.${entry.slug}.name`)}
+                <span className="shop-chip-label">{t(`shop.${entry.slug}.name`)}</span>
               </NavLink>
             ))}
           </div>
@@ -168,11 +168,11 @@ export default function Header() {
               <NavLink
                 key={entry.slug}
                 to={`/s/${entry.slug}`}
-                data-accent={entry.accent}
+                data-accent={entry.slug}
                 className={({ isActive }) => `shop-chip${isActive ? ' is-active' : ''}`}
               >
                 <span className="shop-chip-dot" aria-hidden="true" />
-                {t(`shop.${entry.slug}.name`)}
+                <span className="shop-chip-label">{t(`shop.${entry.slug}.name`)}</span>
               </NavLink>
             ))}
           </div>

@@ -1577,8 +1577,11 @@ select.inline {
 }
 
 /* --------------------------------------------------------- auth/misc */
+/* The column is pinned to the container's width: an auto column would size to
+   the card's content and push the whole page wider than a phone screen. */
 .auth-page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding-block: var(--space-8);
 }
@@ -1733,12 +1736,14 @@ html[lang='ar'] .footer-heading {
   }
   .mobile-nav {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     border-top: 1px solid var(--line);
     padding: var(--space-3) var(--space-4) var(--space-4);
     gap: 2px;
   }
-  .mobile-nav a,
-  .mobile-nav button {
+  /* Only the menu's own rows: the shop chips inside it keep their own box. */
+  .mobile-nav > a,
+  .mobile-nav > button {
     padding-block: 10px;
     border-bottom: 1px solid var(--line);
     font-size: var(--step-1);
@@ -2025,14 +2030,29 @@ html[lang='ar'] .footer-heading {
 
 .shop-switch-mobile {
   width: 100%;
+  min-width: 0;
   justify-content: space-between;
   margin-bottom: var(--space-2);
 }
 
+/* Two chips share the pill, and neither can push it wider than the screen: at
+   a larger system text size the name shortens instead of running off the edge.
+   The name is centred in its half so it never sits against the pill's edge. */
 .shop-switch-mobile .shop-chip {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  padding-block: 9px;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: 999px;
+}
+
+.shop-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* -------------------------------------------------------- shop cards */
@@ -2575,5 +2595,136 @@ select.inline,
   }
   .header-actions {
     gap: 2px;
+  }
+}
+
+/* --------------------------------------------------- loading placeholders
+   The API answers a moment after the first paint. Until it does, the home
+   grids hold the exact box of a real card, so the page keeps its height and
+   the content fades in instead of snapping into place. Everything here is
+   built from tokens, so it follows the light and the dark theme. */
+:root {
+  --skeleton: #e5dccb;
+  --skeleton-sheen: rgba(255, 253, 250, 0.8);
+}
+
+[data-theme='dark'] {
+  --skeleton: #2a2724;
+  --skeleton-sheen: rgba(255, 255, 255, 0.07);
+}
+
+.skeleton {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--skeleton);
+  border-radius: 4px;
+}
+
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--skeleton-sheen), transparent);
+  animation: skeleton-sweep 1.8s var(--ease) infinite;
+}
+
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-media {
+  aspect-ratio: 4 / 5;
+  border-radius: 8px;
+}
+
+/* One line of text, drawn inside the real text element so it inherits that
+   element's size and line height, in English and in Arabic. */
+.skeleton-text {
+  display: inline-block;
+  width: 100%;
+  height: 0.6em;
+  vertical-align: middle;
+}
+
+/* The price row is a flex row, so its placeholder has to be the height of a
+   line of text on its own; `lh` follows the line height of the language. */
+.product-card-meta > .skeleton {
+  height: 1.6em;
+  height: 1lh;
+}
+
+/* Where a placeholder sits inside a box that shrinks to its content (the card
+   eyebrow, the shop's product count), a percentage has nothing to resolve
+   against, so those take their width from the type size instead. */
+.product-card-skeleton .product-card-body .eyebrow .skeleton {
+  width: 18ch;
+}
+
+.shop-card-body .skeleton-text {
+  width: 22ch;
+}
+
+.skeleton-w-40 {
+  width: 40%;
+}
+
+.skeleton-w-60 {
+  width: 60%;
+}
+
+.skeleton-w-80 {
+  width: 80%;
+}
+
+.skeleton-button {
+  height: 36px;
+  margin-top: var(--space-3);
+  border-radius: 8px;
+}
+
+.product-card-skeleton {
+  pointer-events: none;
+  /* a placeholder must never widen a grid column and push the page sideways */
+  min-width: 0;
+}
+
+.product-card-skeleton:hover {
+  transform: none;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+.reveal {
+  animation: reveal-in 0.5s var(--ease) both;
+}
+
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Two cards across: the eyebrow and the name wrap onto more lines, so the
+   placeholder holds that room instead of growing when the data lands. */
+@media (max-width: 900px) {
+  .product-card-skeleton .product-card-body .eyebrow {
+    min-height: 2lh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .skeleton::after {
+    animation: none;
   }
 }

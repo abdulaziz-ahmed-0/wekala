@@ -4,7 +4,10 @@ import { api, imageUrl } from '../api/client';
 import { useLang } from '../i18n';
 import { useCart } from '../context/CartContext';
 import ProductCard from '../components/ProductCard';
+import { ProductCardSkeleton } from '../components/Skeleton';
 import { SHOPS } from '../data/shops';
+
+const PLACEHOLDERS = 8;
 
 export default function Home() {
   const { t, formatPrice } = useLang();
@@ -13,6 +16,7 @@ export default function Home() {
   const [latest, setLatest] = useState([]);
   const [shops, setShops] = useState([]);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -29,6 +33,11 @@ export default function Home() {
         setShops(shopsRes.items);
       } catch (err) {
         if (!cancelled) setError(t('error.network'));
+      } finally {
+        // The placeholders come down once the answer is in, so the content fades in
+        // instead of snapping into place. A later refetch (a language switch) keeps
+        // the page as it is rather than dropping back to placeholders.
+        if (!cancelled) setLoading(false);
       }
     }
     load();
@@ -92,9 +101,13 @@ export default function Home() {
                     <h3>{t(`shop.${shop.slug}.name`)}</h3>
                     <p className="shop-card-tagline">{t(`shop.${shop.slug}.tagline`)}</p>
                     <p className="muted small">
-                      {summary && summary.count > 0
-                        ? `${t('shop.count', { count: summary.count })} · ${t('shop.from', { price: formatPrice(summary.minPrice) })}`
-                        : t('common.loading')}
+                      {loading ? (
+                        <span className="skeleton skeleton-text skeleton-w-80" />
+                      ) : summary && summary.count > 0 ? (
+                        `${t('shop.count', { count: summary.count })} · ${t('shop.from', { price: formatPrice(summary.minPrice) })}`
+                      ) : (
+                        t('common.loading')
+                      )}
                     </p>
                     <Link className="btn btn-ghost btn-sm shop-card-cta" to={`/s/${shop.slug}`}>
                       {t('shop.enter')}
@@ -115,10 +128,12 @@ export default function Home() {
               <h2>{t('home.featuredTitle')}</h2>
             </div>
           </div>
-          <div className="product-grid">
-            {featured.map((product) => (
-              <ProductCard key={product.slug} product={product} onAdd={add} />
-            ))}
+          <div className={loading ? 'product-grid' : 'product-grid reveal'} aria-busy={loading}>
+            {loading
+              ? Array.from({ length: PLACEHOLDERS }, (_, index) => <ProductCardSkeleton key={index} />)
+              : featured.map((product) => (
+                  <ProductCard key={product.slug} product={product} onAdd={add} />
+                ))}
           </div>
         </div>
       </section>
@@ -145,10 +160,12 @@ export default function Home() {
               <h2>{t('home.newTitle')}</h2>
             </div>
           </div>
-          <div className="product-grid">
-            {latest.map((product) => (
-              <ProductCard key={product.slug} product={product} onAdd={add} />
-            ))}
+          <div className={loading ? 'product-grid' : 'product-grid reveal'} aria-busy={loading}>
+            {loading
+              ? Array.from({ length: PLACEHOLDERS }, (_, index) => <ProductCardSkeleton key={index} />)
+              : latest.map((product) => (
+                  <ProductCard key={product.slug} product={product} onAdd={add} />
+                ))}
           </div>
         </div>
       </section>
