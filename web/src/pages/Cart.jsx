@@ -10,7 +10,7 @@ const FLAT = 60;
 export default function Cart() {
   const { t, pick, formatPrice } = useLang();
   const { lines, subtotal, setQuantity, remove } = useCart();
-  const { user } = useAuth();
+  const { user, ready } = useAuth();
   const navigate = useNavigate();
 
   const shipping = subtotal === 0 ? 0 : subtotal >= FREE_FROM ? 0 : FLAT;
@@ -82,8 +82,17 @@ export default function Cart() {
             <span>{t('common.total')}</span>
             <span>{formatPrice(subtotal + shipping)}</span>
           </div>
-          <button type="button" className="btn btn-block" onClick={() => navigate(user ? '/checkout' : '/login')}>
-            {user ? t('cart.checkout') : t('nav.signIn')}
+          {/* Until the session is restored we do not know whether this button says
+              "checkout" or "sign in", so it holds a placeholder rather than changing
+              its label under the cursor. */}
+          <button
+            type="button"
+            className="btn btn-block"
+            disabled={!ready}
+            aria-busy={!ready}
+            onClick={() => navigate(user ? '/checkout' : '/login')}
+          >
+            {ready ? (user ? t('cart.checkout') : t('nav.signIn')) : <span className="skeleton skeleton-text skeleton-ch-10" />}
           </button>
           <p className="summary-note">{t('cart.shippingNote')}</p>
         </aside>

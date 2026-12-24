@@ -598,12 +598,14 @@ html[lang='ar'] .hero-note {
 /* ------------------------------------------------------ product grid */
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* minmax(0, …) rather than 1fr: a long product name must not be able to widen a
+     column past the screen and give a 320px phone a sideways scroll. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-5) var(--space-4);
 }
 
 .product-grid-3 {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .product-card-media {
@@ -1579,29 +1581,212 @@ select.inline {
 /* --------------------------------------------------------- auth/misc */
 /* The column is pinned to the container's width: an auto column would size to
    the card's content and push the whole page wider than a phone screen. */
+/* ------------------------------------------------------------- auth */
+/* One screen for both ways in: the shop's own type and paper on one side, the form on
+   the other, and a switch at the top of the form. The two halves share one bordered
+   sheet, so the page reads as a composition instead of a card in empty space. */
 .auth-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  place-items: center;
   padding-block: var(--space-8);
 }
 
-.auth-card {
+.auth-shell {
   width: 100%;
-  max-width: 420px;
+  max-width: 960px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
   border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: var(--surface);
-  padding: var(--space-6);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.auth-aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  padding: var(--space-7) var(--space-6);
+  background: var(--surface-sunk);
+  border-inline-end: 1px solid var(--line);
+}
+
+.auth-wordmark {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.auth-wordmark .wordmark-en {
+  font-size: 34px;
+}
+
+.auth-aside-lede {
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  line-height: 1.25;
+  color: var(--ink);
+  max-width: 24ch;
+  margin: 0;
+}
+
+html[lang='ar'] .auth-aside-lede {
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  font-weight: 600;
+}
+
+.auth-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.auth-points li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-size: var(--step-0);
+  color: var(--ink-soft);
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-3);
+}
+
+.auth-points li::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateY(-2px);
+}
+
+.auth-aside-foot {
+  margin: auto 0 0;
+  font-size: var(--step--1);
+  color: var(--ink-faint);
+}
+
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-7) var(--space-6);
+}
+
+.auth-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--line-strong);
+  margin-bottom: var(--space-6);
+}
+
+.auth-switch a {
+  padding: 10px var(--space-3);
+  text-align: center;
+  text-decoration: none;
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  transition: background 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+html[lang='ar'] .auth-switch a {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: var(--step-0);
+}
+
+.auth-switch a.is-active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.auth-switch a:not(.is-active):hover {
+  background: var(--surface-sunk);
+  color: var(--ink);
 }
 
 .auth-card h1 {
-  font-size: var(--step-4);
+  font-size: clamp(24px, 4vw, var(--step-4));
   margin-bottom: var(--space-2);
 }
 
-.auth-card .muted {
+.auth-card > .muted {
   margin-bottom: var(--space-5);
   font-size: var(--step-0);
+}
+
+.auth-input {
+  position: relative;
+  display: block;
+}
+
+.auth-input input {
+  width: 100%;
+  padding-inline-end: 46px;
+}
+
+.auth-reveal {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  bottom: 0;
+  width: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--ink-faint);
+}
+
+.auth-reveal:hover {
+  color: var(--ink);
+}
+
+.auth-reveal:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+
+.auth-reveal svg {
+  width: 18px;
+  height: 18px;
+}
+
+.field.has-error input {
+  border-color: var(--danger);
+}
+
+.field.has-error input:focus {
+  border-color: var(--danger);
+}
+
+.auth-submit {
+  margin-top: var(--space-2);
+}
+
+.spinner {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .auth-alt {
@@ -1609,6 +1794,59 @@ select.inline {
   font-size: var(--step-0);
   color: var(--ink-soft);
   text-align: center;
+}
+
+.auth-reset {
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+  font-size: var(--step--1);
+  color: var(--ink-faint);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .auth-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .auth-aside {
+    gap: var(--space-4);
+    padding: var(--space-5);
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .auth-aside-lede {
+    font-size: var(--step-2);
+    max-width: none;
+  }
+  .auth-card {
+    padding: var(--space-6) var(--space-5);
+  }
+}
+
+@media (max-width: 560px) {
+  .auth-page {
+    padding-block: var(--space-5);
+  }
+  .auth-points,
+  .auth-aside-foot {
+    display: none;
+  }
+  .auth-card {
+    padding: var(--space-5) var(--space-4);
+  }
+  .auth-switch {
+    margin-bottom: var(--space-5);
+  }
+  .auth-switch a {
+    padding: 9px 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
 }
 
 .empty {
@@ -1701,7 +1939,7 @@ html[lang='ar'] .footer-heading {
     gap: var(--space-4);
   }
   .product-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .stat-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -1764,11 +2002,19 @@ html[lang='ar'] .footer-heading {
   }
   .product-grid,
   .product-grid-3 {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .listing {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
+  }
+  /* The filter column and the price boxes have a wide min-content width; on a
+     320px phone they used to push the page 22px sideways. */
+  .filters {
+    min-width: 0;
+  }
+  .price-inputs input {
+    min-width: 0;
   }
   .filters {
     position: static;
@@ -1828,7 +2074,7 @@ html[lang='ar'] .footer-heading {
 @media (max-width: 560px) {
   .product-grid,
   .product-grid-3 {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--space-4) var(--space-3);
   }
   .stat-grid {
@@ -2497,6 +2743,7 @@ html[lang='ar'] .field-label {
 
 /* ------------------------------------------------- restrained polish */
 .product-card {
+  min-width: 0;
   padding: 8px;
   border: 1px solid transparent;
   border-radius: var(--radius-card);
@@ -2699,6 +2946,99 @@ select.inline,
   box-shadow: none;
 }
 
+/* Widths for the placeholders on the other pages. A percentage is used inside a box
+   that already has a width (a heading, a paragraph, a grid cell); a `ch` width is used
+   inside a box that shrinks to its content (a chip, a flex row, an eyebrow), where a
+   percentage would have nothing to resolve against. */
+.skeleton-w-100 {
+  width: 100%;
+}
+
+.skeleton-ch-6 {
+  width: 6ch;
+}
+
+.skeleton-ch-8 {
+  width: 8ch;
+}
+
+.skeleton-ch-10 {
+  width: 10ch;
+}
+
+.skeleton-ch-14 {
+  width: 14ch;
+}
+
+.skeleton-ch-18 {
+  width: 18ch;
+}
+
+/* A flex item that has no width of its own: stretch it first, so the percentage
+   placeholder inside it resolves. */
+.skeleton-block {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* --------------------------------------------------- product page */
+.product-info-stars {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: var(--space-3);
+}
+
+.product-info-stars > .skeleton,
+.product-price > .skeleton {
+  /* direct children of a flex row: no line box to borrow the height from */
+  height: 1lh;
+}
+
+.skeleton-thumb {
+  width: 84px;
+  height: 105px;
+}
+
+.skeleton-buy-qty {
+  width: 124px;
+  height: 46px;
+}
+
+.skeleton-buy-btn {
+  flex: 1 1 auto;
+  height: 46px;
+}
+
+/* --------------------------------------------------- orders, cart */
+.skeleton-badge {
+  width: 74px;
+  height: 24px;
+}
+
+.skeleton-button-sm {
+  width: 84px;
+  height: 36px;
+  border-radius: var(--radius);
+}
+
+.skeleton-cart-thumb {
+  width: 96px;
+  height: 120px;
+}
+
+.skeleton-chip-count {
+  width: 2ch;
+  height: 0.9em;
+}
+
+@media (max-width: 900px) {
+  .skeleton-cart-thumb {
+    width: 72px;
+    height: 90px;
+  }
+}
+
 .reveal {
   animation: reveal-in 0.5s var(--ease) both;
 }
@@ -2715,10 +3055,38 @@ select.inline,
 }
 
 /* Two cards across: the eyebrow and the name wrap onto more lines, so the
-   placeholder holds that room instead of growing when the data lands. */
+   placeholder holds that room instead of growing when the data lands. A card whose
+   eyebrow is only the brand and the type (no shop name) keeps one line. */
 @media (max-width: 900px) {
   .product-card-skeleton .product-card-body .eyebrow {
     min-height: 2lh;
+  }
+  .product-card-skeleton.is-one-line-eyebrow .product-card-body .eyebrow {
+    min-height: 1lh;
+  }
+}
+
+/* On a phone the two columns are narrow enough that the name and the price row
+   each take two lines in English, so the placeholder holds both. The Arabic copy
+   is shorter and stays on one line, which is what the seeded catalogue does in both
+   shops; the placeholder follows the document language the same way the type does. */
+@media (max-width: 560px) {
+  .product-card-skeleton h3 {
+    min-height: 2lh;
+  }
+  .product-card-skeleton .product-card-meta {
+    min-height: 2lh;
+  }
+}
+
+html[lang='ar'] .product-card-skeleton h3,
+html[lang='ar'] .product-card-skeleton .product-card-meta {
+  min-height: 1lh;
+}
+
+@media (max-width: 900px) {
+  html[lang='ar'] .product-card-skeleton .product-card-body .eyebrow {
+    min-height: 1lh;
   }
 }
 

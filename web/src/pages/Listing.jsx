@@ -4,6 +4,7 @@ import { api, queryString } from '../api/client';
 import { useLang } from '../i18n';
 import { useCart } from '../context/CartContext';
 import ProductCard from '../components/ProductCard';
+import { ProductGridSkeleton, SkeletonLine } from '../components/Skeleton';
 import { SHOPS, shopMeta } from '../data/shops';
 import NotFound from './NotFound';
 
@@ -18,6 +19,9 @@ export default function Listing({ search = false }) {
   const [data, setData] = useState({ items: [], total: 0, page: 1, pages: 1 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  // Counts the answers, so the grid remounts when new products land and fades them in
+  // without dropping the ones already on screen while the request is in flight.
+  const [answers, setAnswers] = useState(0);
 
   const routeShop = search ? null : params.shop;
   const routeType = search ? null : params.type;
@@ -57,7 +61,10 @@ export default function Listing({ search = false }) {
     });
     api(`/products${request}`)
       .then((res) => {
-        if (!cancelled) setData(res);
+        if (!cancelled) {
+          setData(res);
+          setAnswers((count) => count + 1);
+        }
       })
       .catch(() => {
         if (!cancelled) setError(t('error.network'));
@@ -218,7 +225,13 @@ export default function Listing({ search = false }) {
         <div>
           <div className="listing-toolbar">
             <span>
-              {loading ? t('common.loading') : data.total === 1 ? t('common.resultsOne') : t('common.results', { count: data.total })}
+              {loading ? (
+                <SkeletonLine width="skeleton-ch-10" />
+              ) : data.total === 1 ? (
+                t('common.resultsOne')
+              ) : (
+                t('common.results', { count: data.total })
+              )}
               {shopName ? <span className="muted"> · {t('listing.inShop', { shop: shopName })}</span> : null}
             </span>
             <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -235,7 +248,11 @@ export default function Listing({ search = false }) {
 
           {error ? <div className="form-error">{error}</div> : null}
 
-          {!loading && data.items.length === 0 ? (
+          {loading && data.items.length === 0 ? (
+            // First visit to this listing: the grid is drawn at the size the products
+            // land in, so the toolbar, the filters and the page height are already right.
+            <ProductGridSkeleton className="product-grid product-grid-3" count={12} twoLineEyebrow={search} />
+          ) : !loading && data.items.length === 0 ? (
             <div className="empty">
               <h2>{t('listing.emptyTitle')}</h2>
               <p>{t('common.noResultsBody')}</p>
@@ -244,7 +261,9 @@ export default function Listing({ search = false }) {
               </button>
             </div>
           ) : (
-            <div className="product-grid product-grid-3">
+            // A filter or a page change keeps the products that are already on screen and
+            // fades the new ones in, instead of dropping the page back to placeholders.
+            <div className="product-grid product-grid-3 reveal" key={answers}>
               {data.items.map((product) => (
                 <ProductCard key={product.slug} product={product} onAdd={add} showShop={search} />
               ))}

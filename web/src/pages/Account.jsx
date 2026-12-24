@@ -3,12 +3,14 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { useLang } from '../i18n';
 import { useAuth } from '../context/AuthContext';
+import { OrderRowsSkeleton } from '../components/Skeleton';
 
 export default function Account() {
   const { t, formatDate, formatPrice } = useLang();
   const { user, logout, updateProfile } = useAuth();
   const [tab, setTab] = useState('orders');
   const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(true);
   const [form, setForm] = useState({ name: user?.name || '', phone: user?.phone || '' });
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
@@ -19,7 +21,10 @@ export default function Account() {
       .then((data) => {
         if (!cancelled) setOrders(data.items);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setOrdersLoading(false);
+      });
     return () => {
       cancelled = true;
     };
@@ -65,7 +70,9 @@ export default function Account() {
       </div>
 
       {tab === 'orders' ? (
-        orders.length === 0 ? (
+        ordersLoading ? (
+          <OrderRowsSkeleton count={3} />
+        ) : orders.length === 0 ? (
           <div className="empty">
             <h2>{t('account.noOrders')}</h2>
             <p>{t('account.noOrdersBody')}</p>
@@ -74,7 +81,7 @@ export default function Account() {
             </Link>
           </div>
         ) : (
-          <div className="order-list">
+          <div className="order-list reveal">
             {orders.map((order) => (
               <div className="order-row" key={order._id}>
                 <div>

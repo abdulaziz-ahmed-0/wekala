@@ -5,6 +5,7 @@ import { useLang } from '../i18n';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import ProductCard from '../components/ProductCard';
+import { ProductGridSkeleton } from '../components/Skeleton';
 
 export default function Wishlist() {
   const { t } = useLang();
@@ -42,7 +43,7 @@ export default function Wishlist() {
         </div>
       </div>
 
-      {loading ? <div className="page-loading">{t('common.loading')}</div> : null}
+      {loading ? <ProductGridSkeleton count={4} /> : null}
 
       {!loading && items.length === 0 ? (
         <div className="empty">
@@ -55,7 +56,7 @@ export default function Wishlist() {
       ) : null}
 
       {items.length > 0 ? (
-        <div className="product-grid">
+        <div className="product-grid reveal">
           {items.map((product) => (
             <div key={product.id}>
               <ProductCard product={product} onAdd={add} />

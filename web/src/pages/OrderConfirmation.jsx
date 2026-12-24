@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api, imageUrl } from '../api/client';
 import { useLang } from '../i18n';
 import { useAuth } from '../context/AuthContext';
+import { OrderPageSkeleton } from '../components/Skeleton';
 
 export default function OrderConfirmation() {
   const { id } = useParams();
@@ -50,12 +51,12 @@ export default function OrderConfirmation() {
     );
   }
 
-  if (!order) return <div className="page-loading">{t('common.loading')}</div>;
+  if (!order) return <OrderPageSkeleton />;
 
   const fresh = location.state && location.state.fresh;
 
   return (
-    <div className="container page">
+    <div className="container page reveal">
       <div className="order-head">
         <span className="eyebrow">{t('order.orderNumber')} {order.orderNumber}</span>
         <h1>{t('order.placedTitle')}</h1>

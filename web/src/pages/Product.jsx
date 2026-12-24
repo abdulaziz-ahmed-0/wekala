@@ -5,6 +5,7 @@ import { useLang } from '../i18n';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import ProductCard, { Price, Stars } from '../components/ProductCard';
+import { ProductDetailSkeleton } from '../components/Skeleton';
 
 export default function Product() {
   const { slug } = useParams();
@@ -46,7 +47,7 @@ export default function Product() {
     };
   }, [slug, t]);
 
-  if (loading) return <div className="page-loading">{t('common.loading')}</div>;
+  if (loading) return <ProductDetailSkeleton />;
   if (!data) return <div className="container page"><div className="form-error">{error || t('error.generic')}</div></div>;
 
   const { product, reviews, related } = data;
@@ -83,7 +84,7 @@ export default function Product() {
   }
 
   return (
-    <div className="container page">
+    <div className="container page reveal">
       <div className="product-detail">
         <div className="gallery">
           <div className="gallery-main">
