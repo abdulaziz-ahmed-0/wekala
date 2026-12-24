@@ -1,15 +1,18 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
+// One saved delivery address. The id stays: the storefront edits and deletes an
+// address by it, and exactly one of them is the default the checkout preselects.
 const addressSchema = new mongoose.Schema(
   {
-    label: { type: String, default: 'Home' },
-    fullName: { type: String, trim: true },
-    phone: { type: String, trim: true },
-    street: { type: String, trim: true },
-    city: { type: String, trim: true },
-    governorate: { type: String, trim: true },
-    notes: { type: String, trim: true },
+    label: { type: String, trim: true, maxlength: 30, default: 'Home' },
+    fullName: { type: String, trim: true, maxlength: 80 },
+    phone: { type: String, trim: true, maxlength: 20 },
+    street: { type: String, trim: true, maxlength: 120 },
+    city: { type: String, trim: true, maxlength: 60 },
+    governorate: { type: String, trim: true, maxlength: 60 },
+    notes: { type: String, trim: true, maxlength: 200 },
+    isDefault: { type: Boolean, default: false },
   },
   { _id: true }
 );

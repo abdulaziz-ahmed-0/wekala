@@ -12,6 +12,7 @@ router.use('/auth', require('./auth.routes'));
 router.use('/products', require('./product.routes'));
 router.use('/orders', require('./order.routes'));
 router.use('/wishlist', require('./wishlist.routes'));
+router.use('/addresses', require('./address.routes'));
 router.use('/admin', require('./admin.routes'));
 
 module.exports = router;

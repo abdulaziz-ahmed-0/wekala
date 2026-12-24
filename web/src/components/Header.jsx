@@ -177,6 +177,13 @@ export default function Header() {
             ))}
           </div>
           <NavLink to="/search">{t('nav.search')}</NavLink>
+          {/* The header's admin link is hidden below 560px, so the menu carries it:
+              without this row a signed in admin on a phone has no way into the dashboard. */}
+          {isAdmin ? (
+            <NavLink to="/admin" className="mobile-nav-admin">
+              {t('nav.admin')}
+            </NavLink>
+          ) : null}
           <NavLink to="/account">{t('nav.account')}</NavLink>
           <button type="button" className="link-button" onClick={toggleTheme}>
             {t(isDark ? 'nav.themeToLight' : 'nav.themeToDark')}

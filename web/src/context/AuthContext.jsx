@@ -55,6 +55,12 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
+  // The address book saves through /addresses and hands the full list back, so the
+  // signed in user in context stays the one copy the checkout reads.
+  const setAddresses = useCallback((addresses) => {
+    setUser((current) => (current ? { ...current, addresses: addresses || [] } : current));
+  }, []);
+
   const updateProfile = useCallback(async (payload) => {
     const data = await api('/auth/me', { method: 'PATCH', body: payload });
     setUser(data.user);
@@ -75,8 +81,18 @@ export function AuthProvider({ children }) {
   );
 
   const value = useMemo(
-    () => ({ user, ready, isAdmin: user && user.role === 'admin', login, register, logout, updateProfile, toggleWishlist }),
-    [user, ready, login, register, logout, updateProfile, toggleWishlist]
+    () => ({
+      user,
+      ready,
+      isAdmin: user && user.role === 'admin',
+      login,
+      register,
+      logout,
+      updateProfile,
+      setAddresses,
+      toggleWishlist,
+    }),
+    [user, ready, login, register, logout, updateProfile, setAddresses, toggleWishlist]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

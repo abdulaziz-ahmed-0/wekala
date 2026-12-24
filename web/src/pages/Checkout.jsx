@@ -1,32 +1,50 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { useLang } from '../i18n';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useConfig } from '../context/ConfigContext';
+import AddressFields, { EMPTY_ADDRESS, validateAddress } from '../components/AddressFields';
 
 const FREE_FROM = 1500;
 const FLAT = 60;
 
+// The card fields are only on screen when the API says card payment is on; these are
+// the same shapes the order validator checks, so a submit is refused before the request.
+function validateCard(card, t) {
+  const errors = {};
+  const digits = String(card.cardNumber || '').replace(/\D/g, '');
+  if (digits.length < 13 || digits.length > 19) errors.cardNumber = t('checkout.errCardNumber');
+  if (String(card.cardName || '').trim().length < 3) errors.cardName = t('checkout.errCardName');
+  if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(String(card.expiry || '').trim())) errors.expiry = t('checkout.errExpiry');
+  if (!/^\d{3,4}$/.test(String(card.cvv || '').trim())) errors.cvv = t('checkout.errCvv');
+  return errors;
+}
+
 export default function Checkout() {
   const { t, pick, formatPrice } = useLang();
-  const { user } = useAuth();
+  const { user, setAddresses } = useAuth();
   const { lines, subtotal, clear } = useCart();
   // Whether card payment exists is the API's answer (GET /config), never a constant here.
   const { payments } = useConfig();
   const cardAvailable = Boolean(payments && payments.card);
   const navigate = useNavigate();
 
-  const savedAddress = (user && user.addresses && user.addresses[0]) || {};
-  const [form, setForm] = useState({
-    fullName: (user && user.name) || savedAddress.fullName || '',
-    phone: (user && user.phone) || savedAddress.phone || '',
-    street: savedAddress.street || '',
-    city: savedAddress.city || 'Mansoura',
-    governorate: savedAddress.governorate || 'Dakahlia',
-    notes: '',
-  });
+  const savedAddresses = useMemo(() => (user && user.addresses) || [], [user]);
+  // Which saved address this order goes to. Unset means "the default", so a shopper who
+  // has one never has to touch the picker; 'new' shows the empty form instead.
+  const [choice, setChoice] = useState(null);
+  const selected = useMemo(() => {
+    if (choice === 'new') return null;
+    if (choice) return savedAddresses.find((address) => address._id === choice) || null;
+    return savedAddresses.find((address) => address.isDefault) || savedAddresses[0] || null;
+  }, [choice, savedAddresses]);
+
+  const [form, setForm] = useState({ ...EMPTY_ADDRESS });
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [cardErrors, setCardErrors] = useState({});
+  const [saveAddress, setSaveAddress] = useState(true);
   const [method, setMethod] = useState('cod');
   const [card, setCard] = useState({ cardNumber: '', cardName: '', expiry: '', cvv: '' });
   const [error, setError] = useState('');
@@ -84,28 +102,68 @@ export default function Checkout() {
     );
   }
 
+  function shippingAddress() {
+    if (selected) {
+      return {
+        fullName: selected.fullName,
+        phone: selected.phone,
+        street: selected.street,
+        city: selected.city,
+        governorate: selected.governorate,
+        notes: selected.notes || '',
+      };
+    }
+    return {
+      fullName: form.fullName,
+      phone: form.phone,
+      street: form.street,
+      city: form.city,
+      governorate: form.governorate,
+      notes: form.notes,
+    };
+  }
+
   async function submit(event) {
     event.preventDefault();
     if (placing) return;
     setError('');
+
+    // A saved address was already checked when it was saved; a new one is checked here.
+    const errors = selected ? {} : validateAddress(form, t);
+    const cardFieldErrors = cardAvailable && method === 'card' ? validateCard(card, t) : {};
+    setFieldErrors(errors);
+    setCardErrors(cardFieldErrors);
+    if (Object.keys(errors).length > 0 || Object.keys(cardFieldErrors).length > 0) {
+      setError(t('address.fix'));
+      return;
+    }
+
     setPlacing(true);
     if (!idempotencyKey.current) idempotencyKey.current = newIdempotencyKey();
     try {
       const payload = {
         items: lines.map((line) => ({ productId: line.id, quantity: line.quantity })),
-        shippingAddress: {
-          fullName: form.fullName,
-          phone: form.phone,
-          street: form.street,
-          city: form.city,
-          governorate: form.governorate,
-          notes: form.notes,
-        },
+        shippingAddress: shippingAddress(),
         payment: cardAvailable && method === 'card' ? { method: 'card', ...card } : { method: 'cod' },
       };
       const data = await api('/orders', { method: 'POST', body: payload, headers: { 'Idempotency-Key': idempotencyKey.current } });
       idempotencyKey.current = '';
       clear();
+
+      // A new address the shopper wants to keep. The order is already placed, so a
+      // failure here must not turn a successful checkout into an error.
+      if (!selected && saveAddress) {
+        try {
+          const saved = await api('/addresses', {
+            method: 'POST',
+            body: { ...payload.shippingAddress, label: t('address.checkoutLabel') },
+          });
+          setAddresses(saved.items);
+        } catch {
+          // the order stands; the address can be added from the account page
+        }
+      }
+
       navigate(`/order/${data.order._id}`, { state: { fresh: true } });
     } catch (err) {
       if (err.details && err.details.length) {
@@ -127,46 +185,77 @@ export default function Checkout() {
         </div>
       </div>
 
-      <form className="checkout-layout" onSubmit={submit}>
+      <form className="checkout-layout" onSubmit={submit} noValidate>
         <div>
           {error ? <div className="form-error">{error}</div> : null}
 
           <div className="checkout-block">
             <h2>{t('checkout.addressTitle')}</h2>
-            <div className="form-grid">
-              <div className="field">
-                <label htmlFor="fullName">{t('checkout.fullName')}</label>
-                <input id="fullName" value={form.fullName} onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))} required />
-              </div>
-              <div className="field">
-                <label htmlFor="phone">{t('checkout.phone')}</label>
-                <input id="phone" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} required dir="ltr" />
-              </div>
-              <div className="field">
-                <label htmlFor="street">{t('checkout.street')}</label>
-                <input id="street" value={form.street} onChange={(e) => setForm((f) => ({ ...f, street: e.target.value }))} required />
-              </div>
-              <div className="field">
-                <label htmlFor="city">{t('checkout.city')}</label>
-                <input id="city" value={form.city} onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))} required />
-              </div>
-              <div className="field">
-                <label htmlFor="governorate">{t('checkout.governorate')}</label>
-                <input id="governorate" value={form.governorate} onChange={(e) => setForm((f) => ({ ...f, governorate: e.target.value }))} required />
-              </div>
-              <div className="field">
-                <label htmlFor="notes">
-                  {t('checkout.notes')} <span className="muted small">({t('common.optional')})</span>
+
+            {savedAddresses.length > 0 ? (
+              <>
+                <p className="form-note address-picker-note">{t('checkout.addressPickerHint')}</p>
+                <div className="address-picker">
+                  {savedAddresses.map((address) => (
+                    <label
+                      className={`address-choice${selected && selected._id === address._id ? ' selected' : ''}`}
+                      key={address._id}
+                    >
+                      <input
+                        type="radio"
+                        name="savedAddress"
+                        checked={Boolean(selected) && selected._id === address._id}
+                        onChange={() => setChoice(address._id)}
+                      />
+                      <span className="address-choice-body">
+                        <strong>
+                          {address.label || t('address.title')}
+                          {address.isDefault ? <span className="address-badge">{t('address.default')}</span> : null}
+                        </strong>
+                        <span>
+                          {address.fullName} · <span dir="ltr">{address.phone}</span>
+                        </span>
+                        <span dir="auto">
+                          {address.street}, {address.city}
+                          {address.governorate ? `, ${address.governorate}` : ''}
+                        </span>
+                      </span>
+                    </label>
+                  ))}
+                  <label className={`address-choice${choice === 'new' ? ' selected' : ''}`}>
+                    <input type="radio" name="savedAddress" checked={choice === 'new'} onChange={() => setChoice('new')} />
+                    <span className="address-choice-body">
+                      <strong>{t('checkout.newAddress')}</strong>
+                    </span>
+                  </label>
+                </div>
+                <Link className="form-note address-manage" to="/account">
+                  {t('checkout.manageAddresses')}
+                </Link>
+              </>
+            ) : null}
+
+            {!selected ? (
+              <>
+                <AddressFields
+                  values={form}
+                  errors={fieldErrors}
+                  onChange={(name, value) => setForm((current) => ({ ...current, [name]: value }))}
+                  idPrefix="checkout"
+                  showLabel={false}
+                />
+                <label className="check-row">
+                  <input type="checkbox" checked={saveAddress} onChange={(event) => setSaveAddress(event.target.checked)} />
+                  <span>{t('checkout.saveAddressToAccount')}</span>
                 </label>
-                <input id="notes" value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} />
-              </div>
-            </div>
+              </>
+            ) : null}
           </div>
 
           <div className="checkout-block">
             <h2>{t('checkout.paymentTitle')}</h2>
             <div className="payment-options">
-              <label className={`payment-option ${method === 'cod' ? 'selected' : ''}`}>
+              <label className={`payment-option ${method === 'cod' ? ' selected' : ''}`}>
                 <input type="radio" name="payment" checked={method === 'cod'} onChange={() => setMethod('cod')} />
                 <div>
                   <strong>{t('checkout.cod')}</strong>
@@ -174,7 +263,7 @@ export default function Checkout() {
                 </div>
               </label>
               {cardAvailable ? (
-                <label className={`payment-option ${method === 'card' ? 'selected' : ''}`}>
+                <label className={`payment-option ${method === 'card' ? ' selected' : ''}`}>
                   <input type="radio" name="payment" checked={method === 'card'} onChange={() => setMethod('card')} />
                   <div>
                     <strong>{t('checkout.card')}</strong>
@@ -186,7 +275,7 @@ export default function Checkout() {
 
             {cardAvailable && method === 'card' ? (
               <div className="form-grid">
-                <div className="field">
+                <div className={`field${cardErrors.cardNumber ? ' has-error' : ''}`}>
                   <label htmlFor="cardNumber">{t('checkout.cardNumber')}</label>
                   <input
                     id="cardNumber"
@@ -194,14 +283,21 @@ export default function Checkout() {
                     onChange={(e) => setCard((c) => ({ ...c, cardNumber: e.target.value }))}
                     placeholder="4242 4242 4242 4242"
                     dir="ltr"
-                    required
+                    aria-invalid={cardErrors.cardNumber ? 'true' : undefined}
                   />
+                  {cardErrors.cardNumber ? <span className="field-error" role="alert">{cardErrors.cardNumber}</span> : null}
                 </div>
-                <div className="field">
+                <div className={`field${cardErrors.cardName ? ' has-error' : ''}`}>
                   <label htmlFor="cardName">{t('checkout.cardName')}</label>
-                  <input id="cardName" value={card.cardName} onChange={(e) => setCard((c) => ({ ...c, cardName: e.target.value }))} required />
+                  <input
+                    id="cardName"
+                    value={card.cardName}
+                    onChange={(e) => setCard((c) => ({ ...c, cardName: e.target.value }))}
+                    aria-invalid={cardErrors.cardName ? 'true' : undefined}
+                  />
+                  {cardErrors.cardName ? <span className="field-error" role="alert">{cardErrors.cardName}</span> : null}
                 </div>
-                <div className="field">
+                <div className={`field${cardErrors.expiry ? ' has-error' : ''}`}>
                   <label htmlFor="expiry">{t('checkout.expiry')}</label>
                   <input
                     id="expiry"
@@ -209,10 +305,11 @@ export default function Checkout() {
                     onChange={(e) => setCard((c) => ({ ...c, expiry: e.target.value }))}
                     placeholder="09/29"
                     dir="ltr"
-                    required
+                    aria-invalid={cardErrors.expiry ? 'true' : undefined}
                   />
+                  {cardErrors.expiry ? <span className="field-error" role="alert">{cardErrors.expiry}</span> : null}
                 </div>
-                <div className="field">
+                <div className={`field${cardErrors.cvv ? ' has-error' : ''}`}>
                   <label htmlFor="cvv">{t('checkout.cvv')}</label>
                   <input
                     id="cvv"
@@ -220,8 +317,9 @@ export default function Checkout() {
                     onChange={(e) => setCard((c) => ({ ...c, cvv: e.target.value }))}
                     placeholder="123"
                     dir="ltr"
-                    required
+                    aria-invalid={cardErrors.cvv ? 'true' : undefined}
                   />
+                  {cardErrors.cvv ? <span className="field-error" role="alert">{cardErrors.cvv}</span> : null}
                 </div>
               </div>
             ) : null}

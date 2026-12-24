@@ -3096,3 +3096,294 @@ html[lang='ar'] .product-card-skeleton .product-card-meta {
     animation: none;
   }
 }
+
+/* ============================================================
+   Address book (account) and the checkout's address picker.
+   Built from the same tokens: logical properties only, so the
+   whole section mirrors in Arabic, and nothing has a fixed width
+   that a 320px phone cannot hold.
+   ============================================================ */
+
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* The phone menu's admin row: the header's own admin link is hidden at 560px and below. */
+.mobile-nav > a.mobile-nav-admin {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.address-book-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.address-book-head h2 {
+  margin-bottom: var(--space-1);
+}
+
+.address-book-head p {
+  margin: 0;
+}
+
+.address-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.address-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  padding: var(--space-4);
+}
+
+.address-card.is-default {
+  border-color: var(--line-strong);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.address-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.address-card-label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+html[lang='ar'] .address-card-label {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: var(--step--1);
+}
+
+.address-badge {
+  display: inline-block;
+  border: 1px solid var(--accent);
+  background: var(--accent-wash);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 1px 9px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+html[lang='ar'] .address-badge {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 11px;
+}
+
+.address-name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.address-line {
+  font-size: var(--step-0);
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.address-notes {
+  color: var(--ink-faint);
+  font-size: var(--step--1);
+}
+
+.address-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--line);
+}
+
+.address-actions .btn {
+  min-height: 34px;
+}
+
+.address-danger {
+  color: var(--danger);
+  border-color: var(--line-strong);
+}
+
+.address-danger:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--paper);
+}
+
+.address-danger-btn {
+  background: var(--danger);
+  color: var(--paper);
+}
+
+.address-danger-btn:hover {
+  background: var(--danger);
+  color: var(--paper);
+  opacity: 0.9;
+}
+
+.address-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--line);
+  font-size: var(--step--1);
+  color: var(--danger);
+}
+
+.address-form {
+  grid-column: 1 / -1;
+}
+
+.address-form-title {
+  font-family: var(--font-sans);
+  font-size: var(--step-1);
+  font-weight: 500;
+  margin-bottom: var(--space-3);
+}
+
+.address-form .form-grid {
+  margin-bottom: 0;
+}
+
+.address-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.address-empty {
+  padding: var(--space-7) var(--space-4);
+}
+
+.address-empty h3 {
+  font-size: var(--step-2);
+  margin-bottom: var(--space-2);
+}
+
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--step-0);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.check-row input {
+  margin-top: 3px;
+  accent-color: var(--accent);
+  flex: none;
+}
+
+/* -------------------------------------------------- checkout picker */
+.address-picker-note {
+  margin-bottom: var(--space-3);
+}
+
+.address-picker {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.address-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  padding: var(--space-4);
+  cursor: pointer;
+}
+
+.address-choice.selected {
+  border-color: var(--ink);
+  background: var(--paper);
+}
+
+.address-choice input {
+  margin-top: 4px;
+  accent-color: var(--accent);
+  flex: none;
+}
+
+.address-choice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.address-choice-body strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 500;
+}
+
+.address-choice-body > span {
+  font-size: var(--step--1);
+  color: var(--ink-faint);
+  overflow-wrap: anywhere;
+}
+
+.address-manage {
+  display: inline-block;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.address-manage:hover {
+  color: var(--ink);
+}
+
+/* The default control sits in the card head, so a card's footer holds only edit and delete. */
+.address-default-link {
+  font-size: var(--step--1);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.address-default-link:hover {
+  color: var(--accent-ink);
+}
+
+.address-default-link:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

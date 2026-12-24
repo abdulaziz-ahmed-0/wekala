@@ -4,10 +4,11 @@ import { api } from '../api/client';
 import { useLang } from '../i18n';
 import { useAuth } from '../context/AuthContext';
 import { OrderRowsSkeleton } from '../components/Skeleton';
+import AddressBook from '../components/AddressBook';
 
 export default function Account() {
   const { t, formatDate, formatPrice } = useLang();
-  const { user, logout, updateProfile } = useAuth();
+  const { user, logout, updateProfile, setAddresses, isAdmin } = useAuth();
   const [tab, setTab] = useState('orders');
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
@@ -52,20 +53,28 @@ export default function Account() {
           <span className="eyebrow">{t('account.memberSince', { date: formatDate(user.createdAt) })}</span>
           <h1>{t('account.title')}</h1>
         </div>
-        <button type="button" className="btn btn-ghost" onClick={logout}>
-          {t('account.signOut')}
-        </button>
+        <div className="account-actions">
+          {/* On a phone the header hides the admin link, so the account carries it too. */}
+          {isAdmin ? (
+            <Link className="btn btn-accent btn-sm" to="/admin">
+              {t('nav.admin')}
+            </Link>
+          ) : null}
+          <button type="button" className="btn btn-ghost" onClick={logout}>
+            {t('account.signOut')}
+          </button>
+        </div>
       </div>
 
       <div className="tabs">
         <button type="button" className={tab === 'orders' ? 'active' : ''} onClick={() => setTab('orders')}>
           {t('account.orders')}
         </button>
-        <button type="button" className={tab === 'profile' ? 'active' : ''} onClick={() => setTab('profile')}>
-          {t('account.profile')}
-        </button>
         <button type="button" className={tab === 'addresses' ? 'active' : ''} onClick={() => setTab('addresses')}>
           {t('account.savedAddresses')}
+        </button>
+        <button type="button" className={tab === 'profile' ? 'active' : ''} onClick={() => setTab('profile')}>
+          {t('account.profile')}
         </button>
       </div>
 
@@ -101,6 +110,13 @@ export default function Account() {
         )
       ) : null}
 
+      {tab === 'addresses' ? (
+        <AddressBook
+          onChanged={setAddresses}
+          defaults={{ fullName: user.name, phone: user.phone }}
+        />
+      ) : null}
+
       {tab === 'profile' ? (
         <div className="panel" style={{ maxWidth: 520 }}>
           {notice ? <div className="form-ok">{notice}</div> : null}
@@ -121,20 +137,6 @@ export default function Account() {
               {busy ? t('common.saving') : t('account.saveProfile')}
             </button>
           </form>
-        </div>
-      ) : null}
-
-      {tab === 'addresses' ? (
-        <div className="panel">
-          {user.addresses && user.addresses.length > 0 ? (
-            user.addresses.map((address) => (
-              <p key={address._id} className="muted">
-                {address.fullName} — {address.street}, {address.city}
-              </p>
-            ))
-          ) : (
-            <p className="muted">{t('account.noAddress')}</p>
-          )}
         </div>
       ) : null}
     </div>
