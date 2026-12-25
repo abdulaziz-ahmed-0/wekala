@@ -5,8 +5,8 @@ const HOME = {
   fullName: 'Sara Hassan',
   phone: '01012345678',
   street: '12 El Gomhoria Street',
-  city: 'Mansoura',
-  governorate: 'Dakahlia',
+  governorateCode: 'EG12',
+  cityCode: 'EG1202',
   notes: 'Third floor, next to the pharmacy',
 };
 
@@ -15,8 +15,8 @@ const WORK = {
   fullName: 'Sara Hassan',
   phone: '01098765432',
   street: '5 El Geish Road',
-  city: 'Mansoura',
-  governorate: 'Dakahlia',
+  governorateCode: 'EG02',
+  cityCode: 'EG0201',
 };
 
 const auth = (token) => ({ Authorization: `Bearer ${token}` });
@@ -94,7 +94,7 @@ describe('Addresses', () => {
     const { token } = await makeUser();
     const res = await api().post('/api/addresses').set(auth(token)).send({ fullName: 'S', phone: 'abc', street: '1', city: '' });
     expect(res.status).toBe(422);
-    expect(res.body.error.details.map((detail) => detail.field).sort()).toEqual(['city', 'fullName', 'governorate', 'phone', 'street']);
+    expect(res.body.error.details.map((detail) => detail.field).sort()).toEqual(['cityCode', 'fullName', 'governorateCode', 'phone', 'street']);
   });
 
   test('answers an unknown or foreign address id with not found', async () => {

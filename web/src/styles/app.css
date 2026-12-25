@@ -811,6 +811,35 @@ html[lang='ar'] .field > label {
   border-color: var(--ink);
 }
 
+/* The governorate and city pickers take the whole column, like the text fields. */
+.field select {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* A native picker is as wide as its longest option unless the field is allowed to
+   shrink; without this the governorate list pushes the form sideways on a 320 screen. */
+.field {
+  min-width: 0;
+}
+
+.field select {
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+/* A city picker waiting for a governorate: visibly not ready yet, not broken. */
+.field select:disabled {
+  color: var(--ink-faint);
+  background: var(--surface-sunk);
+  cursor: not-allowed;
+}
+
+/* The note under an address saved before the lists existed. */
+.address-legacy-place {
+  margin-top: var(--space-2);
+}
+
 .field-error {
   color: var(--danger);
   font-size: var(--step--1);

@@ -5,6 +5,7 @@ const ApiError = require('../utils/ApiError');
 const env = require('../config/env');
 const { round, shippingFor } = require('../utils/money');
 const { CARD_DISABLED_MESSAGE, NO_PROVIDER_MESSAGE } = require('./payments');
+const egypt = require('../data/egypt');
 
 async function nextOrderNumber() {
   const year = new Date().getFullYear();
@@ -133,7 +134,10 @@ async function createOrder(user, { items, shippingAddress, payment }, { idempote
       total,
       status: 'pending',
       payment: paymentInfo,
-      shippingAddress,
+      // The names are written from the two codes, so the snapshot says where the parcel
+      // goes even if the list is corrected later. An address saved before the lists
+      // existed keeps the names it was saved with.
+      shippingAddress: egypt.withNames(shippingAddress),
       ...(idempotencyKey ? { idempotencyKey } : {}),
       timeline: [{ status: 'pending', at: new Date(), note: 'Order placed' }],
     });

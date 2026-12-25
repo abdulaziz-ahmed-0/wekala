@@ -9,6 +9,10 @@ const addressSchema = new mongoose.Schema(
     fullName: { type: String, trim: true, maxlength: 80 },
     phone: { type: String, trim: true, maxlength: 20 },
     street: { type: String, trim: true, maxlength: 120 },
+    // The governorate and the city the customer picked, by code, plus the English names
+    // they stand for. An address saved before the lists existed has the names only.
+    governorateCode: { type: String, trim: true, maxlength: 12 },
+    cityCode: { type: String, trim: true, maxlength: 12 },
     city: { type: String, trim: true, maxlength: 60 },
     governorate: { type: String, trim: true, maxlength: 60 },
     notes: { type: String, trim: true, maxlength: 200 },

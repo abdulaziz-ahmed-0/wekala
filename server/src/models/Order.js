@@ -20,6 +20,10 @@ const addressSchema = new mongoose.Schema(
     fullName: { type: String, required: true, trim: true },
     phone: { type: String, required: true, trim: true },
     street: { type: String, required: true, trim: true },
+    // The codes let the order show its destination in the reader's language; an order
+    // placed from an address saved before the lists existed has the names only.
+    governorateCode: { type: String, trim: true },
+    cityCode: { type: String, trim: true },
     city: { type: String, required: true, trim: true },
     governorate: { type: String, required: true, trim: true },
     notes: { type: String, trim: true },

@@ -3,11 +3,12 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api, imageUrl } from '../api/client';
 import { useLang } from '../i18n';
 import { useAuth } from '../context/AuthContext';
+import { placeOf } from '../data/addressLocations';
 import { OrderPageSkeleton } from '../components/Skeleton';
 
 export default function OrderConfirmation() {
   const { id } = useParams();
-  const { t, pick, formatPrice, formatDate } = useLang();
+  const { t, pick, formatPrice, formatDate, lang } = useLang();
   const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -108,9 +109,14 @@ export default function OrderConfirmation() {
             <p className="muted">
               {order.shippingAddress.fullName}
               <br />
-              {order.shippingAddress.street}
+              {/* dir="auto": a street typed in English keeps its numbers in place on an
+                  Arabic page, and one typed in Arabic reads right to left on an English one. */}
+              <span dir="auto">{order.shippingAddress.street}</span>
               <br />
-              {order.shippingAddress.city}, {order.shippingAddress.governorate}
+              {(() => {
+                const place = placeOf(order.shippingAddress, lang);
+                return place.governorate ? `${place.city}, ${place.governorate}` : place.city;
+              })()}
               <br />
               <span dir="ltr">{order.shippingAddress.phone}</span>
             </p>

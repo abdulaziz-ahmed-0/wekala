@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useConfig } from '../context/ConfigContext';
 import AddressFields, { EMPTY_ADDRESS, validateAddress } from '../components/AddressFields';
+import { placeOf } from '../data/addressLocations';
 
 const FREE_FROM = 1500;
 const FLAT = 60;
@@ -23,7 +24,7 @@ function validateCard(card, t) {
 }
 
 export default function Checkout() {
-  const { t, pick, formatPrice } = useLang();
+  const { t, pick, formatPrice, lang } = useLang();
   const { user, setAddresses } = useAuth();
   const { lines, subtotal, clear } = useCart();
   // Whether card payment exists is the API's answer (GET /config), never a constant here.
@@ -108,6 +109,10 @@ export default function Checkout() {
         fullName: selected.fullName,
         phone: selected.phone,
         street: selected.street,
+        governorateCode: selected.governorateCode || '',
+        cityCode: selected.cityCode || '',
+        // An address saved before the lists existed has no codes, and its names are the
+        // only record of where it is; the order keeps them as they were.
         city: selected.city,
         governorate: selected.governorate,
         notes: selected.notes || '',
@@ -117,8 +122,8 @@ export default function Checkout() {
       fullName: form.fullName,
       phone: form.phone,
       street: form.street,
-      city: form.city,
-      governorate: form.governorate,
+      governorateCode: form.governorateCode,
+      cityCode: form.cityCode,
       notes: form.notes,
     };
   }
@@ -216,8 +221,12 @@ export default function Checkout() {
                           {address.fullName} · <span dir="ltr">{address.phone}</span>
                         </span>
                         <span dir="auto">
-                          {address.street}, {address.city}
-                          {address.governorate ? `, ${address.governorate}` : ''}
+                          {(() => {
+                            const place = placeOf(address, lang);
+                            return place.governorate
+                              ? `${address.street}, ${place.city}, ${place.governorate}`
+                              : `${address.street}, ${place.city}`;
+                          })()}
                         </span>
                       </span>
                     </label>

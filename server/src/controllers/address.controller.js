@@ -1,20 +1,30 @@
 const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
+const egypt = require('../data/egypt');
 const { MAX_ADDRESSES } = require('../validators/address.validators');
 
 function text(value) {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-/** The address fields a client may set. isDefault is handled separately. */
+/**
+ * The address fields a client may set. isDefault is handled separately.
+ *
+ * The governorate and the city come in as the two codes the pickers use, and the names
+ * are taken from the list rather than from the request: whatever a client sends as text,
+ * the stored address says what the code says, so a city cannot be relabelled.
+ */
 function readAddress(body) {
+  const place = egypt.resolve(text(body.governorateCode), text(body.cityCode));
   return {
     label: text(body.label) || 'Home',
     fullName: text(body.fullName),
     phone: text(body.phone),
     street: text(body.street),
-    city: text(body.city),
-    governorate: text(body.governorate),
+    governorateCode: text(body.governorateCode),
+    cityCode: text(body.cityCode),
+    governorate: place ? place.governorate.en : '',
+    city: place ? place.city.en : '',
     notes: text(body.notes),
   };
 }
@@ -33,6 +43,10 @@ function serialize(addresses) {
     fullName: entry.fullName || '',
     phone: entry.phone || '',
     street: entry.street || '',
+    // The codes drive the storefront's translation; the names are the fallback for an
+    // address saved before the governorate list existed.
+    governorateCode: entry.governorateCode || '',
+    cityCode: entry.cityCode || '',
     city: entry.city || '',
     governorate: entry.governorate || '',
     notes: entry.notes || '',

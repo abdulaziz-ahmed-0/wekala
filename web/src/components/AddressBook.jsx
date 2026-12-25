@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/client';
 import { useLang } from '../i18n';
 import AddressFields, { EMPTY_ADDRESS, validateAddress } from './AddressFields';
+import { placeOf } from '../data/addressLocations';
 
 // The same ceiling the API enforces; the button disappears at it instead of failing.
 const MAX_ADDRESSES = 10;
@@ -17,7 +18,7 @@ function serverMessage(err, t) {
  * list, so the page never guesses what the server now holds.
  */
 export default function AddressBook({ onChanged, defaults }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [items, setItems] = useState(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -81,6 +82,10 @@ export default function AddressBook({ onChanged, defaults }) {
         fullName: address.fullName || '',
         phone: address.phone || '',
         street: address.street || '',
+        // The codes drive the pickers; the saved names are kept so an address from before
+        // the lists existed still says where it is while it is being edited.
+        governorateCode: address.governorateCode || '',
+        cityCode: address.cityCode || '',
         city: address.city || '',
         governorate: address.governorate || '',
         notes: address.notes || '',
@@ -120,8 +125,8 @@ export default function AddressBook({ onChanged, defaults }) {
         fullName: form.values.fullName,
         phone: form.values.phone,
         street: form.values.street,
-        city: form.values.city,
-        governorate: form.values.governorate,
+        governorateCode: form.values.governorateCode,
+        cityCode: form.values.cityCode,
         notes: form.values.notes,
         isDefault: Boolean(form.values.isDefault),
       };
@@ -272,8 +277,10 @@ export default function AddressBook({ onChanged, defaults }) {
                   {address.street}
                 </span>
                 <span className="address-line" dir="auto">
-                  {address.city}
-                  {address.governorate ? `, ${address.governorate}` : ''}
+                  {(() => {
+                    const place = placeOf(address, lang);
+                    return place.governorate ? `${place.city}, ${place.governorate}` : place.city;
+                  })()}
                 </span>
                 {address.notes ? (
                   <span className="address-line address-notes" dir="auto">

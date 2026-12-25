@@ -11,6 +11,36 @@ const { typeBelongsToShop } = require('../config/shops');
 
 const ADMIN_NAME = 'Wekala Admin';
 
+// One saved address per customer, so the checkout opens with something to pick and a fresh
+// database carries a real example of the governorate and city codes.
+const SEED_ADDRESSES = [
+  null, // the admin account keeps an empty book
+  {
+    label: 'Home',
+    fullName: 'Sara Hassan',
+    phone: '0100 123 4567',
+    street: '12 El Mansour Street, Apt 4',
+    governorateCode: 'EG12',
+    cityCode: 'EG1202',
+    governorate: 'Dakahlia',
+    city: 'Mansoura',
+    notes: 'Third floor, next to the pharmacy',
+    isDefault: true,
+  },
+  {
+    label: 'Work',
+    fullName: 'Omar Fathy',
+    phone: '0111 987 6543',
+    street: '5 El Geish Road',
+    governorateCode: 'EG02',
+    cityCode: 'EG0201',
+    governorate: 'Alexandria',
+    city: 'El Montazah',
+    notes: '',
+    isDefault: true,
+  },
+];
+
 // The development admin. It is only a fallback: the email and password below are in the
 // repo, so a shop that anyone can reach must not be seeded with them.
 const DEMO_ADMIN = { name: ADMIN_NAME, email: 'admin@wekala.store', password: 'Admin12345', role: 'admin' };
@@ -85,8 +115,14 @@ async function run() {
   ]);
 
   const users = [];
-  for (const person of people) {
-    const user = new User({ name: person.name, email: person.email, role: person.role });
+  for (const [index, person] of people.entries()) {
+    const saved = SEED_ADDRESSES[index];
+    const user = new User({
+      name: person.name,
+      email: person.email,
+      role: person.role,
+      ...(saved ? { addresses: [saved] } : {}),
+    });
     await user.setPassword(person.password);
     await user.save();
     users.push(user);
@@ -161,6 +197,8 @@ async function run() {
         fullName: users[order.who].name,
         phone: '0100 000 0000',
         street: '12 El Mansour Street, Apt 4',
+        governorateCode: 'EG12',
+        cityCode: 'EG1202',
         city: 'Mansoura',
         governorate: 'Dakahlia',
         notes: '',

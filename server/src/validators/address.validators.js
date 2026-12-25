@@ -1,4 +1,5 @@
 const { body, param } = require('express-validator');
+const egypt = require('../data/egypt');
 
 /** How many addresses one account may keep. The storefront says the same number. */
 const MAX_ADDRESSES = 10;
@@ -6,6 +7,28 @@ const MAX_ADDRESSES = 10;
 // Digits, spaces, dashes and a leading plus: enough for 01012345678 and +20 101 234 5678
 // without pretending to know every country's numbering plan.
 const PHONE_PATTERN = /^\+?[0-9][0-9\s-]{6,19}$/;
+
+/**
+ * The governorate and the city are picked from the lists, not typed: the request carries
+ * the two codes, and the city only counts when it is one of the governorate's own. A pair
+ * that does not belong together is refused here, so no address can be saved with a city
+ * from another governorate, whatever the storefront sends.
+ */
+const governorateRule = body('governorateCode')
+  .isString()
+  .withMessage('Choose the governorate')
+  .bail()
+  .trim()
+  .custom((code) => Boolean(egypt.governorate(code)))
+  .withMessage('Choose the governorate');
+
+const cityRule = body('cityCode')
+  .isString()
+  .withMessage('Choose the city')
+  .bail()
+  .trim()
+  .custom((code, { req }) => Boolean(egypt.resolve(req.body.governorateCode, code)))
+  .withMessage('Choose a city in the governorate you picked');
 
 /**
  * A complete address, used for both create and update: the storefront always sends every
@@ -29,14 +52,8 @@ const addressRules = [
     .trim()
     .isLength({ min: 5, max: 120 })
     .withMessage('Enter the street address'),
-  body('city').isString().withMessage('Enter the city').trim().isLength({ min: 2, max: 60 }).withMessage('Enter the city'),
-  body('governorate')
-    .isString()
-    .withMessage('Enter the governorate')
-    .bail()
-    .trim()
-    .isLength({ min: 2, max: 60 })
-    .withMessage('Enter the governorate'),
+  governorateRule,
+  cityRule,
   body('notes')
     .optional({ values: 'falsy' })
     .isString()
