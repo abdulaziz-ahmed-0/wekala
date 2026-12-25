@@ -39,7 +39,8 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     setUnauthorizedHandler(() => {
       setUser(null);
-      toast.error(t('auth.sessionExpired'));
+      // One id, so several requests failing at once say it once instead of stacking.
+      toast.error(t('auth.sessionExpired'), { id: 'session-expired' });
       navigate('/login', { replace: true });
     });
     return () => setUnauthorizedHandler(null);
