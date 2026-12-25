@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
+import { errorText } from '../lib/errors';
 import { api } from '../api/client';
 import { useLang } from '../i18n';
 import AdminNav from '../components/AdminNav';
@@ -18,7 +20,6 @@ export default function AdminOrders() {
   const { t, formatPrice, formatDate } = useLang();
   const [orders, setOrders] = useState([]);
   const [filter, setFilter] = useState('');
-  const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(false);
   const loading = !loaded && !error;
@@ -44,9 +45,9 @@ export default function AdminOrders() {
     try {
       const data = await api(`/admin/orders/${order._id}/status`, { method: 'PATCH', body: { status } });
       setOrders((current) => current.map((item) => (item._id === order._id ? data.order : item)));
-      setNotice(t('admin.statusUpdated'));
+      toast.success(t('admin.statusUpdated'));
     } catch (err) {
-      setError(err.message);
+      toast.error(errorText(err, t));
     }
   }
 
@@ -81,7 +82,6 @@ export default function AdminOrders() {
       <div className="admin-layout">
         <AdminNav />
         <div className="admin-main">
-          {notice ? <div className="form-ok">{notice}</div> : null}
           {error ? <div className="form-error">{error}</div> : null}
 
           {/* A table on a desktop, a card per order on a phone: the number, the date, the

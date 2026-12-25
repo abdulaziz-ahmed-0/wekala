@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { errorText } from '../lib/errors';
 import { api } from '../api/client';
 import { useLang } from '../i18n';
 import { useAuth } from '../context/AuthContext';
@@ -154,6 +156,9 @@ export default function Checkout() {
       const data = await api('/orders', { method: 'POST', body: payload, headers: { 'Idempotency-Key': idempotencyKey.current } });
       idempotencyKey.current = '';
       clear();
+      // The confirmation page is the destination; this says it out loud on the way there,
+      // and stays on screen while the page under it changes.
+      toast.success(t('order.placed'));
 
       // A new address the shopper wants to keep. The order is already placed, so a
       // failure here must not turn a successful checkout into an error.
@@ -174,7 +179,8 @@ export default function Checkout() {
       if (err.details && err.details.length) {
         setError(err.details.map((detail) => `${detail.field}: ${detail.message}`).join(' · '));
       } else {
-        setError(err.message);
+        // Not tied to one input: the order did not go through, and that is a toast.
+        toast.error(errorText(err, t));
       }
     } finally {
       setPlacing(false);

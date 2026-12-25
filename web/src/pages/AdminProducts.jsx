@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
+import { errorText } from '../lib/errors';
 import { api, imageUrl } from '../api/client';
 import { useLang } from '../i18n';
 import AdminNav from '../components/AdminNav';
@@ -18,7 +20,6 @@ export default function AdminProducts() {
   const [data, setData] = useState({ items: [], total: 0 });
   const [term, setTerm] = useState('');
   const [shop, setShop] = useState('');
-  const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   // The first answer decides when the placeholders come down. A later search keeps the
   // rows that are already on screen instead of dropping the table back to them.
@@ -50,10 +51,10 @@ export default function AdminProducts() {
     if (!window.confirm(t('admin.deleteConfirm'))) return;
     try {
       await api(`/admin/products/${product._id}`, { method: 'DELETE' });
-      setNotice(t('admin.deleted'));
+      toast.success(t('admin.deleted'));
       load(term, shop);
     } catch (err) {
-      setError(err.message);
+      toast.error(errorText(err, t));
     }
   }
 
@@ -72,7 +73,6 @@ export default function AdminProducts() {
       <div className="admin-layout">
         <AdminNav />
         <div className="admin-main">
-          {notice ? <div className="form-ok">{notice}</div> : null}
           {error ? <div className="form-error">{error}</div> : null}
 
           <div className="admin-toolbar">

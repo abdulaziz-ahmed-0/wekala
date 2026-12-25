@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { errorText } from '../lib/errors';
 import { api } from '../api/client';
 import { useLang } from '../i18n';
 import AddressFields, { EMPTY_ADDRESS, validateAddress } from './AddressFields';
@@ -21,7 +23,6 @@ export default function AddressBook({ onChanged, defaults }) {
   const { t, lang } = useLang();
   const [items, setItems] = useState(null);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
   const [form, setForm] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
   const [busy, setBusy] = useState('');
@@ -56,7 +57,6 @@ export default function AddressBook({ onChanged, defaults }) {
 
   function startAdd() {
     setError('');
-    setNotice('');
     setConfirming('');
     setFieldErrors({});
     setForm({
@@ -72,7 +72,6 @@ export default function AddressBook({ onChanged, defaults }) {
 
   function startEdit(address) {
     setError('');
-    setNotice('');
     setConfirming('');
     setFieldErrors({});
     setForm({
@@ -117,7 +116,6 @@ export default function AddressBook({ onChanged, defaults }) {
 
     setBusy('save');
     setError('');
-    setNotice('');
     const isNew = form.id === 'new';
     try {
       const body = {
@@ -136,9 +134,9 @@ export default function AddressBook({ onChanged, defaults }) {
       apply(data.items);
       setForm(null);
       setFieldErrors({});
-      setNotice(isNew ? t('address.added') : t('address.updated'));
+      toast.success(isNew ? t('address.added') : t('address.updated'));
     } catch (err) {
-      setError(serverMessage(err, t));
+      toast.error(serverMessage(err, t));
     } finally {
       setBusy('');
     }
@@ -148,13 +146,12 @@ export default function AddressBook({ onChanged, defaults }) {
     if (busy) return;
     setBusy(id);
     setError('');
-    setNotice('');
     try {
       const data = await api(`/addresses/${id}/default`, { method: 'POST' });
       apply(data.items);
-      setNotice(t('address.defaultSet'));
+      toast.success(t('address.defaultSet'));
     } catch (err) {
-      setError(serverMessage(err, t));
+      toast.error(serverMessage(err, t));
     } finally {
       setBusy('');
     }
@@ -164,14 +161,43 @@ export default function AddressBook({ onChanged, defaults }) {
     if (busy) return;
     setBusy(id);
     setError('');
-    setNotice('');
+    const deleted = (items || []).find((address) => address._id === id);
     try {
       const data = await api(`/addresses/${id}`, { method: 'DELETE' });
       apply(data.items);
       setConfirming('');
-      setNotice(t('address.deleted'));
+      // Undo puts the same address back through POST /addresses: the API has no way to
+      // un-delete, so it comes back as a new record with the same fields.
+      toast.success(t('address.deleted'), {
+        duration: 5000,
+        action: deleted
+          ? {
+              label: t('common.undo'),
+              onClick: async () => {
+                try {
+                  const back = await api('/addresses', {
+                    method: 'POST',
+                    body: {
+                      label: deleted.label,
+                      fullName: deleted.fullName,
+                      phone: deleted.phone,
+                      street: deleted.street,
+                      governorateCode: deleted.governorateCode,
+                      cityCode: deleted.cityCode,
+                      notes: deleted.notes,
+                      isDefault: Boolean(deleted.isDefault),
+                    },
+                  });
+                  apply(back.items);
+                } catch (err) {
+                  toast.error(serverMessage(err, t));
+                }
+              },
+            }
+          : undefined,
+      });
     } catch (err) {
-      setError(serverMessage(err, t));
+      toast.error(serverMessage(err, t));
     } finally {
       setBusy('');
     }
@@ -222,7 +248,6 @@ export default function AddressBook({ onChanged, defaults }) {
       </div>
 
       {error ? <div className="form-error">{error}</div> : null}
-      {notice ? <div className="form-ok">{notice}</div> : null}
 
       {items === null ? (
         <div className="address-grid" aria-busy="true">

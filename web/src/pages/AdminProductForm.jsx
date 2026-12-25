@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
+import { errorText } from '../lib/errors';
 import { api, apiUpload, imageUrl } from '../api/client';
 import { useLang } from '../i18n';
 import { useConfig } from '../context/ConfigContext';
@@ -47,7 +49,6 @@ export default function AdminProductForm() {
   const [images, setImages] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(editing);
   const [missing, setMissing] = useState(false);
@@ -130,8 +131,10 @@ export default function AdminProductForm() {
         uploaded.push(result.image);
       }
       setImages((current) => [...current, ...uploaded]);
+      toast.success(t('admin.photosUploaded'));
     } catch (err) {
-      setError(err.message);
+      // The file itself was fine; the upload failed. That is not a field problem.
+      toast.error(errorText(err, t));
     } finally {
       setUploading(false);
       if (fileInput.current) fileInput.current.value = '';
@@ -180,17 +183,17 @@ export default function AdminProductForm() {
 
       if (editing) {
         await api(`/admin/products/${id}`, { method: 'PUT', body: payload });
-        setNotice(t('admin.updated'));
+        toast.success(t('admin.updated'));
       } else {
         await api('/admin/products', { method: 'POST', body: payload });
-        setNotice(t('admin.created'));
+        toast.success(t('admin.created'));
         navigate('/admin/products');
       }
     } catch (err) {
       if (err.details && err.details.length) {
         setError(err.details.map((detail) => `${detail.field}: ${detail.message}`).join(' · '));
       } else {
-        setError(err.message);
+        toast.error(errorText(err, t));
       }
     } finally {
       setBusy(false);
@@ -209,7 +212,6 @@ export default function AdminProductForm() {
       <div className="admin-layout">
         <AdminNav />
         <div className="admin-main">
-          {notice ? <div className="form-ok">{notice}</div> : null}
           {error ? <div className="form-error">{error}</div> : null}
 
           {missing ? (

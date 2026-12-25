@@ -20,6 +20,14 @@ const TOKEN_KEY = 'wekala.token';
 
 let token = typeof localStorage !== 'undefined' ? localStorage.getItem(TOKEN_KEY) || '' : '';
 
+// Who to tell when a request that carried a token comes back 401. The client cannot show
+// a message or change the route, so the app registers that here.
+let onUnauthorized = null;
+
+export function setUnauthorizedHandler(handler) {
+  onUnauthorized = handler;
+}
+
 export function setToken(value) {
   token = value || '';
   if (token) localStorage.setItem(TOKEN_KEY, token);
@@ -55,7 +63,22 @@ async function parse(response) {
   return data;
 }
 
+/**
+ * Reads the answer, and reports the one 401 that matters: a request that carried a token
+ * and was refused anyway. A wrong password on the sign in form is a 401 too, but that one
+ * carried no token, so it stays the form's business.
+ */
+async function read(response, sentToken) {
+  try {
+    return await parse(response);
+  } catch (err) {
+    if (err.status === 401 && sentToken && onUnauthorized) onUnauthorized();
+    throw err;
+  }
+}
+
 export async function api(path, { method = 'GET', body, signal, headers } = {}) {
+  const sentToken = token;
   let response;
   try {
     response = await fetch(`${BASE}${path}`, {
@@ -73,11 +96,12 @@ export async function api(path, { method = 'GET', body, signal, headers } = {}) 
     throw new ApiError('network', 0);
   }
 
-  return parse(response);
+  return read(response, sentToken);
 }
 
 /** Multipart upload, used by the admin product form for the product photo. */
 export async function apiUpload(path, file, { field = 'image', signal } = {}) {
+  const sentToken = token;
   const form = new FormData();
   form.append(field, file);
   let response;
@@ -92,7 +116,7 @@ export async function apiUpload(path, file, { field = 'image', signal } = {}) {
     if (err.name === 'AbortError') throw err;
     throw new ApiError('network', 0);
   }
-  return parse(response);
+  return read(response, sentToken);
 }
 
 /**

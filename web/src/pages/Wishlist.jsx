@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
 import { api } from '../api/client';
 import { useLang } from '../i18n';
 import { useAuth } from '../context/AuthContext';
@@ -30,8 +31,26 @@ export default function Wishlist() {
   }, [user.wishlist.length]);
 
   async function remove(product) {
+    const index = items.findIndex((item) => item.id === product.id);
     await toggleWishlist(product.id);
     setItems((current) => current.filter((item) => item.id !== product.id));
+    // The item goes back through the same call that took it out, so an undo is the real
+    // thing on the server and not just a card drawn back onto the page.
+    toast.success(t('product.removedFromWishlist'), {
+      duration: 5000,
+      action: {
+        label: t('common.undo'),
+        onClick: async () => {
+          await toggleWishlist(product.id);
+          setItems((current) => {
+            if (current.some((item) => item.id === product.id)) return current;
+            const next = [...current];
+            next.splice(Math.max(0, index), 0, product);
+            return next;
+          });
+        },
+      },
+    });
   }
 
   return (

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
 import { useLang } from '../i18n';
 import { imageUrl } from '../api/client';
 
@@ -34,6 +35,13 @@ export default function ProductCard({ product, onAdd, showShop = true }) {
   const { t, pick } = useLang();
   const soldOut = product.stock <= 0;
 
+  // The card is the only place that adds from a grid, so the toast belongs here: every
+  // grid that hands it an onAdd gets the same answer.
+  function add() {
+    onAdd(product);
+    toast.success(t('product.addedToCart'));
+  }
+
   return (
     <article className={`product-card ${soldOut ? 'is-sold-out' : ''}`}>
       <Link to={`/p/${product.slug}`} className="product-card-media">
@@ -55,7 +63,7 @@ export default function ProductCard({ product, onAdd, showShop = true }) {
           {product.ratingCount > 0 ? <Stars value={product.ratingAvg} /> : null}
         </div>
         {onAdd ? (
-          <button type="button" className="btn btn-ghost btn-sm product-card-add" onClick={() => onAdd(product)} disabled={soldOut}>
+          <button type="button" className="btn btn-ghost btn-sm product-card-add" onClick={add} disabled={soldOut}>
             {soldOut ? t('common.outOfStock') : t('common.addToCart')}
           </button>
         ) : null}

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
+import { errorText } from '../lib/errors';
 import { api, imageUrl } from '../api/client';
 import { useLang } from '../i18n';
 import { useAuth } from '../context/AuthContext';
@@ -23,9 +25,7 @@ export default function Product() {
   const [missing, setMissing] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [photo, setPhoto] = useState(0);
-  const [notice, setNotice] = useState('');
   const [form, setForm] = useState({ rating: '5', body: '' });
-  const [reviewError, setReviewError] = useState('');
   const [posting, setPosting] = useState(false);
 
   useEffect(() => {
@@ -34,7 +34,6 @@ export default function Product() {
     setMissing(false);
     setQuantity(1);
     setPhoto(0);
-    setNotice('');
     api(`/products/${slug}`)
       .then((res) => {
         if (!cancelled) {
@@ -65,28 +64,35 @@ export default function Product() {
   const active = gallery[Math.min(photo, gallery.length - 1)] || '';
   const saved = user ? (user.wishlist || []).includes(String(product.id)) : false;
 
-  async function addToCart() {
+  function addToCart() {
     add(product, quantity);
-    setNotice(t('product.addedToCart'));
+    toast.success(t('product.addedToCart'));
   }
 
   async function saveToWishlist() {
     if (!user) return;
     const nowSaved = await toggleWishlist(product.id);
-    setNotice(nowSaved ? t('product.addedToWishlist') : t('product.removedFromWishlist'));
+    if (nowSaved) {
+      toast.success(t('product.addedToWishlist'));
+      return;
+    }
+    toast.success(t('product.removedFromWishlist'), {
+      duration: 5000,
+      action: { label: t('common.undo'), onClick: () => toggleWishlist(product.id) },
+    });
   }
 
   async function submitReview(event) {
     event.preventDefault();
     setPosting(true);
-    setReviewError('');
     try {
       await api(`/products/${slug}/reviews`, { method: 'POST', body: { rating: Number(form.rating), body: form.body } });
       const fresh = await api(`/products/${slug}`);
       setData(fresh);
       setForm({ rating: '5', body: '' });
+      toast.success(t('product.reviewThanks'));
     } catch (err) {
-      setReviewError(err.message);
+      toast.error(errorText(err, t));
     } finally {
       setPosting(false);
     }
@@ -182,8 +188,6 @@ export default function Product() {
             ) : null}
           </div>
 
-          {notice ? <div className="form-ok">{notice}</div> : null}
-
           <div className="product-notes">
             <span>{soldOut ? t('common.outOfStock') : t('product.inStockCount', { count: product.stock })}</span>
             <span>{t('product.shippingNote')}</span>
@@ -230,7 +234,6 @@ export default function Product() {
           <h2>{t('product.writeReview')}</h2>
           {user ? (
             <form onSubmit={submitReview} style={{ maxWidth: 560 }}>
-              {reviewError ? <div className="form-error">{reviewError}</div> : null}
               <div className="field">
                 <label htmlFor="rating">{t('product.yourRating')}</label>
                 <select id="rating" value={form.rating} onChange={(event) => setForm((f) => ({ ...f, rating: event.target.value }))}>

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
+import { errorText } from '../lib/errors';
 import { api } from '../api/client';
 import { useLang } from '../i18n';
 import { useAuth } from '../context/AuthContext';
@@ -26,12 +28,9 @@ export default function Account() {
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [form, setForm] = useState({ name: user?.name || '', phone: user?.phone || '' });
-  const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [password, setPassword] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [passwordErrors, setPasswordErrors] = useState({});
-  const [passwordNotice, setPasswordNotice] = useState('');
-  const [passwordError, setPasswordError] = useState('');
   const [passwordBusy, setPasswordBusy] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const currentPasswordRef = useRef(null);
@@ -56,9 +55,9 @@ export default function Account() {
     setBusy(true);
     try {
       await updateProfile(form);
-      setNotice(t('account.saved'));
+      toast.success(t('account.saved'));
     } catch (err) {
-      setNotice(err.message);
+      toast.error(errorText(err, t));
     } finally {
       setBusy(false);
     }
@@ -71,7 +70,6 @@ export default function Account() {
   }, [passwordOpen]);
 
   function openPassword() {
-    setPasswordError('');
     setPasswordOpen(true);
   }
 
@@ -79,7 +77,6 @@ export default function Account() {
     setPasswordOpen(false);
     setPassword({ currentPassword: '', newPassword: '', confirmPassword: '' });
     setPasswordErrors({});
-    setPasswordError('');
   }
 
   // The same checks the API runs, in the same order, so a password it would refuse is
@@ -105,8 +102,6 @@ export default function Account() {
   function setPasswordField(field, value) {
     const next = { ...password, [field]: value };
     setPassword(next);
-    setPasswordNotice('');
-    setPasswordError('');
     setPasswordErrors((current) => {
       const cleared = { ...current };
       // A field that is already flagged clears the moment it is right.
@@ -122,8 +117,6 @@ export default function Account() {
   async function savePassword(event) {
     event.preventDefault();
     if (passwordBusy) return;
-    setPasswordNotice('');
-    setPasswordError('');
 
     const errors = {};
     ['currentPassword', 'newPassword', 'confirmPassword'].forEach((field) => {
@@ -139,7 +132,7 @@ export default function Account() {
       setPassword({ currentPassword: '', newPassword: '', confirmPassword: '' });
       setPasswordErrors({});
       setPasswordOpen(false);
-      setPasswordNotice(t('account.passwordChanged'));
+      toast.success(t('account.passwordChanged'));
     } catch (err) {
       if (err.status === 422 && err.details && err.details.length) {
         const mapped = {};
@@ -149,14 +142,12 @@ export default function Account() {
           mapped[detail.field] = checkPasswordField(detail.field) || detail.message;
         });
         if (Object.keys(mapped).length) setPasswordErrors(mapped);
-        else setPasswordError(err.details.map((detail) => detail.message).join(' · '));
+        else toast.error(err.details.map((detail) => detail.message).join(' · '));
       } else if (err.status === 400) {
         // The only 400 this route answers: the current password was wrong.
         setPasswordErrors({ currentPassword: t('account.errCurrentWrong') });
-      } else if (err.status === 0) {
-        setPasswordError(t('error.network'));
       } else {
-        setPasswordError(err.message);
+        toast.error(errorText(err, t));
       }
     } finally {
       setPasswordBusy(false);
@@ -238,7 +229,6 @@ export default function Account() {
 
       {tab === 'profile' ? (
         <div className="panel" style={{ maxWidth: 520 }}>
-          {notice ? <div className="form-ok">{notice}</div> : null}
           <form onSubmit={saveProfile}>
             <div className="field">
               <label htmlFor="name">{t('account.name')}</label>
@@ -258,13 +248,8 @@ export default function Account() {
           </form>
 
           {/* The password form stays folded under the profile: it is not part of looking at
-              your details, and the message from the last change stays in view here after the
-              form closes again. */}
-          {passwordNotice ? (
-            <div className="form-ok" role="status" style={{ marginTop: 'var(--space-4)' }}>
-              {passwordNotice}
-            </div>
-          ) : null}
+              your details. Its answer arrives as a toast, so it is still read after the form
+              has folded itself away. */}
           <button
             id="change-password-toggle"
             type="button"
@@ -284,11 +269,6 @@ export default function Account() {
       {tab === 'profile' ? (
         <div className="panel" id="password-panel" hidden={!passwordOpen} style={{ maxWidth: 520 }}>
           <h2>{t('account.passwordTitle')}</h2>
-          {passwordError ? (
-            <div className="form-error" role="alert">
-              {passwordError}
-            </div>
-          ) : null}
           <form onSubmit={savePassword} noValidate>
             <div className={`field${passwordErrors.currentPassword ? ' has-error' : ''}`}>
               <label htmlFor="currentPassword">{t('account.currentPassword')}</label>

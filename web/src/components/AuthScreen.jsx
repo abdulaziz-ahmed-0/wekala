@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { toast } from 'sonner';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLang } from '../i18n';
 import { useAuth } from '../context/AuthContext';
@@ -121,9 +122,11 @@ export default function AuthScreen({ mode = 'signin' }) {
           phone: form.phone.trim(),
           password: form.password,
         });
+        toast.success(t('auth.welcome'));
         navigate('/account', { replace: true });
       } else {
         await login(form.email.trim(), form.password);
+        toast.success(t('auth.signedIn'));
         navigate(location.state?.from || '/account', { replace: true });
       }
     } catch (err) {

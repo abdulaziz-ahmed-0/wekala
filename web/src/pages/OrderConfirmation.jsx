@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
+import { errorText } from '../lib/errors';
 import { api, imageUrl } from '../api/client';
 import { useLang } from '../i18n';
 import { useAuth } from '../context/AuthContext';
@@ -34,8 +36,11 @@ export default function OrderConfirmation() {
     try {
       const data = await api(`/orders/${id}/cancel`, { method: 'POST' });
       setOrder(data.order);
+      toast.success(t('order.cancelled'));
     } catch (err) {
-      setError(err.message);
+      // A cancel that fails leaves the order page as it was: the reason belongs in a toast,
+      // not in place of the order.
+      toast.error(errorText(err, t));
     }
   }
 

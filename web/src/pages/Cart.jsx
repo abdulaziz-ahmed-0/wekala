@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { useLang } from '../i18n';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -9,7 +10,7 @@ const FLAT = 60;
 
 export default function Cart() {
   const { t, pick, formatPrice } = useLang();
-  const { lines, subtotal, setQuantity, remove } = useCart();
+  const { lines, subtotal, add, setQuantity, remove } = useCart();
   const { user, ready } = useAuth();
   const navigate = useNavigate();
 
@@ -58,7 +59,19 @@ export default function Cart() {
                       +
                     </button>
                   </div>
-                  <button type="button" className="link-button" onClick={() => remove(line.id)}>
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={() => {
+                      remove(line.id);
+                      // The cart lives in this browser, so putting the line back is the same
+                      // thing the API would have done: no request, no guesswork.
+                      toast.success(t('cart.removed'), {
+                        duration: 5000,
+                        action: { label: t('common.undo'), onClick: () => add(line, line.quantity) },
+                      });
+                    }}
+                  >
                     {t('common.remove')}
                   </button>
                 </div>

@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Toaster } from 'sonner';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import { useAuth } from './context/AuthContext';
+import { useTheme } from './context/ThemeContext';
 import { useLang } from './i18n';
 
 import Home from './pages/Home';
@@ -46,6 +48,25 @@ function PageGate() {
   );
 }
 
+/**
+ * Every toast in the shop, mounted once. Sonner's positions are physical, not logical, so
+ * the side is chosen from the language here: left in Arabic, right in English. The theme
+ * follows the one the visitor picked, so a dark shop gets dark toasts.
+ */
+function AppToaster() {
+  const { lang } = useLang();
+  const { theme } = useTheme();
+  return (
+    <Toaster
+      theme={theme}
+      dir={lang === 'ar' ? 'rtl' : 'ltr'}
+      position={lang === 'ar' ? 'top-left' : 'top-right'}
+      closeButton
+      richColors
+    />
+  );
+}
+
 function RequireAuth({ children }) {
   const { user, ready } = useAuth();
   const location = useLocation();
@@ -80,6 +101,7 @@ function NoAccess() {
 export default function App() {
   return (
     <div className="app">
+      <AppToaster />
       <ScrollToTop />
       <Header />
       <main>

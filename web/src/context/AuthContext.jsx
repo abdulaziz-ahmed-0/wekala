@@ -1,9 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { api, setToken, getToken } from '../api/client';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { api, setToken, getToken, setUnauthorizedHandler } from '../api/client';
+import { useLang } from '../i18n';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
+  const navigate = useNavigate();
+  const { t } = useLang();
   const [user, setUser] = useState(null);
   const [ready, setReady] = useState(false);
 
@@ -29,6 +34,17 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  // A signed-in request refused with 401 means the session is gone, not that the visitor did
+  // something wrong: say so and take them to the form that fixes it.
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      setUser(null);
+      toast.error(t('auth.sessionExpired'));
+      navigate('/login', { replace: true });
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [navigate, t]);
+
   const login = useCallback(async (email, password) => {
     const data = await api('/auth/login', { method: 'POST', body: { email, password } });
     setToken(data.token);
@@ -53,7 +69,8 @@ export function AuthProvider({ children }) {
     }
     setToken('');
     setUser(null);
-  }, []);
+    toast.success(t('account.signedOut'));
+  }, [t]);
 
   // The address book saves through /addresses and hands the full list back, so the
   // signed in user in context stays the one copy the checkout reads.
