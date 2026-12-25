@@ -108,6 +108,7 @@ const AR_FIX = {
   'توشكى الجديدة': 'توشكي الجديدة',
   'الساحل الشمالى-جزء': 'الساحل الشمالي',
   'المنصورة': 'المنصورة',
+  'عينشمس': 'عين شمس', // the source runs the two words together
   'بنى سويف': 'بني سويف',
   'بنى سويف الجديدة': 'بني سويف الجديدة',
   'بنى عبيد': 'بني عبيد',
@@ -207,7 +208,7 @@ const EN_FIX = {
   'المرج': 'El Marg', 'المطرية': 'El Matariya', 'المعادي': 'Maadi', 'الموسكي': 'El Mouski',
   'النزهة': 'Nozha', 'الوايلي': 'El Waili', 'باب الشعرية': 'Bab El Shaaria', 'بولاق': 'Bulaq',
   'حدائق القبة': 'Hadayek El Kobba', 'حلوان': 'Helwan', 'روض الفرج': 'Rod El Farag', 'شبرا': 'Shubra',
-  'طره': 'Tora', 'عابدين': 'Abdeen', 'عينشمس': 'Ain Shams', 'قصر النيل': 'Qasr El Nil',
+  'طره': 'Tora', 'عابدين': 'Abdeen', 'عين شمس': 'Ain Shams', 'قصر النيل': 'Qasr El Nil',
   'مدينة نصر': 'Nasr City', 'مصر الجديدة': 'Heliopolis', 'مصر القديمة': 'Old Cairo',
   'منشأة ناصر': 'Manshiyat Naser',
   'أجا': 'Aga', 'السنبلاوين': 'Sinbillawin', 'المنزلة': 'El Manzala', 'المنصورة': 'Mansoura',

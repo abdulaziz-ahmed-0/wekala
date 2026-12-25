@@ -4,10 +4,89 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { api, makeUser, makeProduct } = require('./helpers');
 const egypt = require('../src/data/egypt');
 
 const WEB_COPY = path.join(__dirname, '..', '..', 'web', 'src', 'data', 'egypt-locations.js');
+const EXPORT = 'export const GOVERNORATES =';
+
+/**
+ * The storefront's copy is an ES module: a header comment, then the exported array. This
+ * suite runs as CommonJS, so the array is evaluated from the source text instead of being
+ * imported, which keeps the generated file exactly as the build script writes it. Reading
+ * it this way also means the file no longer exporting GOVERNORATES is a failure, not a pass.
+ */
+function storefrontCopy(file = WEB_COPY) {
+  const source = fs.readFileSync(file, 'utf8');
+  const start = source.indexOf(EXPORT);
+  if (start === -1) throw new Error(`${path.basename(file)} no longer contains "${EXPORT}"`);
+  const literal = source.slice(start + EXPORT.length).trim().replace(/;\s*$/, '');
+  const sandbox = {};
+  vm.runInNewContext(`GOVERNORATES = ${literal}`, sandbox);
+  if (!Array.isArray(sandbox.GOVERNORATES)) throw new Error(`${path.basename(file)} does not export an array`);
+  return sandbox.GOVERNORATES;
+}
+
+/**
+ * Every way the two lists disagree, one line each, named by code and by the governorate it
+ * belongs to. Empty means they are the same list: same governorates in the same order, same
+ * names, same cities under each one, in the same order.
+ */
+function differences(apiList, webList) {
+  const found = [];
+  const apiByCode = new Map(apiList.map((gov) => [gov.code, gov]));
+  const webByCode = new Map(webList.map((gov) => [gov.code, gov]));
+
+  if (apiList.length !== webList.length) {
+    found.push(`the API list has ${apiList.length} governorates, the storefront copy has ${webList.length}`);
+  }
+
+  apiList.forEach((gov) => {
+    const copy = webByCode.get(gov.code);
+    if (!copy) {
+      found.push(`governorate ${gov.code} (${gov.en}) is missing from the storefront copy`);
+      return;
+    }
+    if (gov.ar !== copy.ar) found.push(`governorate ${gov.code} ar: API "${gov.ar}" but the storefront copy says "${copy.ar}"`);
+    if (gov.en !== copy.en) found.push(`governorate ${gov.code} en: API "${gov.en}" but the storefront copy says "${copy.en}"`);
+
+    const copyCities = new Map(copy.cities.map((city) => [city.code, city]));
+    gov.cities.forEach((city) => {
+      const mirror = copyCities.get(city.code);
+      if (!mirror) {
+        found.push(`city ${city.code} (${city.en}) in governorate ${gov.code} is missing from the storefront copy`);
+        return;
+      }
+      if (city.ar !== mirror.ar) {
+        found.push(`city ${city.code} ar in governorate ${gov.code}: API "${city.ar}" but the storefront copy says "${mirror.ar}"`);
+      }
+      if (city.en !== mirror.en) {
+        found.push(`city ${city.code} en in governorate ${gov.code}: API "${city.en}" but the storefront copy says "${mirror.en}"`);
+      }
+    });
+    copy.cities.forEach((city) => {
+      if (!gov.cities.some((entry) => entry.code === city.code)) {
+        found.push(`city ${city.code} (${city.en}) is in the storefront copy under governorate ${gov.code} but not in the API list`);
+      }
+    });
+
+    // The pickers show the list in order, so the order is part of the copy being the same.
+    const apiOrder = gov.cities.map((city) => city.code).join(' ');
+    const copyOrder = copy.cities.map((city) => city.code).join(' ');
+    if (apiOrder !== copyOrder) found.push(`governorate ${gov.code} lists its cities in a different order`);
+  });
+
+  webList.forEach((gov) => {
+    if (!apiByCode.has(gov.code)) found.push(`governorate ${gov.code} (${gov.en}) is in the storefront copy but not in the API list`);
+  });
+
+  const apiOrder = apiList.map((gov) => gov.code).join(' ');
+  const webOrder = webList.map((gov) => gov.code).join(' ');
+  if (apiOrder !== webOrder) found.push('the governorates are in a different order');
+
+  return found;
+}
 
 const HOME = {
   label: 'Home',
@@ -38,10 +117,7 @@ describe('The lists', () => {
   });
 
   test('the storefront copy is the same list the API validates against', () => {
-    const source = fs.readFileSync(WEB_COPY, 'utf8');
-    const json = source.slice(source.indexOf('export const GOVERNORATES = ') + 'export const GOVERNORATES = '.length).trim();
-    const fromWeb = JSON.parse(json.replace(/;$/, ''));
-    expect(fromWeb).toEqual(egypt.GOVERNORATES);
+    expect(differences(egypt.GOVERNORATES, storefrontCopy())).toEqual([]);
   });
 
   test('a governorate and a city resolve, and a city from another governorate does not', () => {

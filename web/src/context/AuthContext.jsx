@@ -67,6 +67,14 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
+  const changePassword = useCallback(async (currentPassword, newPassword) => {
+    const data = await api('/auth/password', { method: 'PATCH', body: { currentPassword, newPassword } });
+    // The API retires every token minted before the change and answers with one minted
+    // after it, so this tab keeps working only if that token replaces the stored one.
+    if (data.token) setToken(data.token);
+    return data;
+  }, []);
+
   const toggleWishlist = useCallback(
     async (productId) => {
       if (!user) return null;
@@ -89,10 +97,11 @@ export function AuthProvider({ children }) {
       register,
       logout,
       updateProfile,
+      changePassword,
       setAddresses,
       toggleWishlist,
     }),
-    [user, ready, login, register, logout, updateProfile, setAddresses, toggleWishlist]
+    [user, ready, login, register, logout, updateProfile, changePassword, setAddresses, toggleWishlist]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

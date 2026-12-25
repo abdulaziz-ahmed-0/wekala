@@ -2,7 +2,7 @@
 
 Two shops in one storefront: OK Store for clothing and Trend for sneakers, on an Express and MongoDB API with a React front end, in English and Arabic with full right-to-left support.
 
-**Live demo:** `https://REPLACE-WITH-DEPLOYED-URL`
+**Live demo:** `https://wekala-store-rho.vercel.app/`
 
 ## What it is
 
@@ -22,6 +22,7 @@ Wekala is a complete e-commerce project rather than a single page. A REST API se
 
 - A cart that survives a reload, totals computed on the server, 60 EGP shipping free over 1,500.
 - Checkout with cash on delivery and a saved address. A double click still makes one order.
+- An address book, and a governorate-then-city picker in both the address form and checkout. The city list stays empty until a governorate is chosen, then holds only that governorate's cities; changing the governorate clears a city that no longer fits. The API refuses a city that does not belong to the governorate it was sent with, and writes both names from its own copy of the data rather than from the request body.
 - Accounts: register, sign in, profile, phone, password change, and a sign out that ends the session on every device.
 - Order history and order detail, with cancellation before shipping that puts the stock back.
 - Reviews, one per customer per product, with the product rating recalculated on every save.
@@ -74,7 +75,7 @@ The images live in [`docs/screenshots`](docs/screenshots).
 Node.js 20 or newer, and a MongoDB you can reach: a local server, an Atlas connection string, or the in-memory database the repo ships for development.
 
 ```bash
-git clone https://github.com/<your-username>/wekala.git
+git clone https://github.com/abdulaziz-ahmed-0/wekala.git
 cd wekala
 npm run install:all
 cp server/.env.example server/.env        # Windows: copy server\.env.example server\.env
@@ -230,7 +231,7 @@ Seeding clears the database it points at, and a production seed refuses to creat
 
 ```bash
 cd web
-BASE=https://wekala-web.vercel.app API_URL=https://wekala-api.vercel.app/api node scripts/verify-deploy-path.mjs
+BASE=https://wekala-store-rho.vercel.app API_URL=https://wekala-theta.vercel.app/api node scripts/verify-deploy-path.mjs
 ```
 
 It creates a real order and a real product, so point it at a deployment you are willing to leave those in.
